@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CompanyGame BusinessChef - Presentación Interactiva</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&family=Open+Sans:wght@400;600&display=swap');
+
+        :root {
+            --primary: #EE7800;
+            --primary-dark: #C45F00;
+            --primary-light: #F4A95E;
+            --amber: #F7A541;
+            --accent-green: #7BC143;
+            --accent-teal: #00B4D8;
+            --accent-purple: #9B59B6;
+            --accent-red: #E74C3C;
+            --dark: #2D2D2D;
+            --light: #FFF6EC;
+            --white: #ffffff;
+            --cg-blue: #3974A2;
+            --shadow: 0 10px 40px rgba(0,0,0,0.15);
+            --shadow-hover: 0 20px 60px rgba(0,0,0,0.25);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: linear-gradient(135deg, #EE7800 0%, #C45F00 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .presentation-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.6s ease;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            overflow: hidden;
+            min-height: 85vh;
+        }
+
+        .slide.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .slide-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--amber) 100%);
+            color: var(--white);
+            padding: 40px 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.12);
+            border-radius: 50%;
+        }
+
+        .slide-header h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.8em;
+            font-weight: 800;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .slide-header h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.4em;
+            font-weight: 300;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 20px;
+            right: 50px;
+            font-size: 5em;
+            font-weight: 800;
+            opacity: 0.18;
+            font-family: 'Montserrat', sans-serif;
+            z-index: 0;
+        }
+
+        .slide-content { padding: 40px 50px; }
+
+        /* ===== NAV ===== */
+        .nav-bar {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: var(--dark);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 -5px 30px rgba(0,0,0,0.3);
+        }
+        .nav-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(238,120,0,0.5);
+        }
+        .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .slide-counter { color: var(--white); font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 1.1em; }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--amber));
+            transition: width 0.4s ease;
+            z-index: 1001;
+        }
+
+        /* ===== CARDS ===== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        /* Cuatro tarjetas en una sola línea */
+        .card-grid.cols4 { grid-template-columns: repeat(4, 1fr); }
+        .card-grid.cols4 .card { padding: 24px 22px; }
+        .card-grid.cols4 .card h3 { font-size: 1.18em; }
+        @media (max-width: 1024px) { .card-grid.cols4 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .card-grid.cols4 { grid-template-columns: 1fr; } }
+        .card {
+            background: linear-gradient(145deg, #ffffff, #FFF6EC);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.4s ease;
+            border-left: 5px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); }
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 100px; height: 100px;
+            background: linear-gradient(135deg, transparent 50%, rgba(238,120,0,0.06) 50%);
+            border-radius: 0 0 0 100%;
+        }
+        .card.bd-amber { border-left-color: var(--amber); }
+        .card.bd-green { border-left-color: var(--accent-green); }
+        .card.bd-teal { border-left-color: var(--accent-teal); }
+        .card.bd-purple { border-left-color: var(--accent-purple); }
+        .card.bd-red { border-left-color: var(--accent-red); }
+        .card-icon { font-size: 2.5em; margin-bottom: 15px; }
+        .card h3 { font-family: 'Montserrat', sans-serif; font-size: 1.3em; color: var(--dark); margin-bottom: 12px; }
+        .card p { color: #666; line-height: 1.7; font-size: 0.95em; }
+        .card p strong { color: var(--dark); }
+
+        /* ===== TABLE ===== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .data-table thead { background: linear-gradient(135deg, var(--primary), var(--amber)); color: var(--white); }
+        .data-table th { padding: 16px 20px; text-align: left; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 0.9em; text-transform: uppercase; letter-spacing: 0.5px; }
+        .data-table td { padding: 14px 20px; border-bottom: 1px solid #f0e6da; font-size: 0.95em; }
+        .data-table tbody tr:hover { background: #fff3e6; }
+        .data-table tbody tr:nth-child(even) { background: #fffaf5; }
+
+        /* ===== ACCORDION (FAQ) ===== */
+        .accordion { margin-top: 25px; }
+        .accordion-item { margin-bottom: 12px; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+        .accordion-header {
+            background: linear-gradient(135deg, #FFF6EC, #ffffff);
+            padding: 18px 25px; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+            font-family: 'Montserrat', sans-serif; font-weight: 600; color: var(--dark);
+            transition: all 0.3s ease; border-left: 4px solid var(--primary-light);
+        }
+        .accordion-header:hover { background: linear-gradient(135deg, #FDE8D2, #FFF6EC); border-left-color: var(--primary); }
+        .accordion-header .icon { font-size: 1.3em; transition: transform 0.3s ease; color: var(--primary); }
+        .accordion-item.active .accordion-header .icon { transform: rotate(180deg); }
+        .accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; background: var(--white); }
+        .accordion-item.active .accordion-body { max-height: 500px; }
+        .accordion-content { padding: 20px 25px; color: #555; line-height: 1.8; }
+        .accordion-content strong { color: var(--primary-dark); }
+
+        /* ===== VALUE CHAIN ===== */
+        .value-chain { display: flex; justify-content: space-between; align-items: center; margin: 40px 0; flex-wrap: wrap; gap: 15px; }
+        .chain-box {
+            flex: 1; min-width: 150px;
+            background: linear-gradient(135deg, var(--primary), var(--amber));
+            color: var(--white); padding: 25px 20px; border-radius: 14px; text-align: center;
+            font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+        .chain-box.cb-amber { background: linear-gradient(135deg, var(--amber), #E6920A); }
+        .chain-box.cb-green { background: linear-gradient(135deg, var(--accent-green), #5FA130); }
+        .chain-box.cb-teal { background: linear-gradient(135deg, var(--accent-teal), #0090AD); }
+        .chain-box:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(238,120,0,0.3); }
+        .chain-box .cb-emoji { font-size: 1.8em; display: block; margin-bottom: 8px; }
+        .chain-arrow { font-size: 2em; color: var(--primary); animation: float 2s ease infinite; }
+
+        /* ===== PERCENTAGE BARS / FACTORS ===== */
+        .factor-block { margin: 22px 0; }
+        .factor-block .pct-label { display: flex; justify-content: space-between; margin-bottom: 8px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.05em; color: var(--dark); }
+        .factor-block .pct-label .pct-num { color: var(--primary-dark); }
+        .percentage-track { height: 26px; background: #f0e6da; border-radius: 13px; overflow: hidden; position: relative; }
+        .percentage-fill {
+            height: 100%; border-radius: 13px;
+            display: flex; align-items: center; justify-content: flex-end; padding-right: 12px;
+            color: var(--white); font-weight: 700; font-size: 0.85em;
+            transition: width 1.4s ease; width: 0;
+        }
+        .slide.active .percentage-fill { width: var(--target-width); }
+        .factor-block .pct-desc { color: #666; font-size: 0.92em; line-height: 1.6; margin-top: 8px; }
+        .fill-orange { background: linear-gradient(90deg, #F4A95E, #C45F00); }
+        .fill-amber  { background: linear-gradient(90deg, #FBC02D, #E6920A); }
+        .fill-green  { background: linear-gradient(90deg, #9BD15F, #5FA130); }
+        .fill-teal   { background: linear-gradient(90deg, #33C7E8, #0090AD); }
+        .fill-purple { background: linear-gradient(90deg, #B57BCC, #7D3C98); }
+        .fill-red    { background: linear-gradient(90deg, #EC7063, #C0392B); }
+        .fill-blue   { background: linear-gradient(90deg, #2E86C1, #1A5276); }
+
+        /* ===== BADGES ===== */
+        .badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.8em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 3px; }
+        .badge-orange { background: #FDEBD0; color: #B35900; }
+        .badge-green { background: #E8F8D8; color: #4A8C1C; }
+        .badge-teal { background: #D4F1F9; color: #0077A3; }
+        .badge-amber { background: #FEF3CD; color: #B7860B; }
+        .badge-purple { background: #F0E2F6; color: #7D3C98; }
+
+        /* ===== TWO COLUMN ===== */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 30px; }
+
+        /* ===== HERO (PORTADA) ===== */
+        .hero {
+            text-align: center; padding: 70px 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--amber) 55%, #FFC979 100%);
+            color: var(--white); position: relative; overflow: hidden;
+        }
+        .hero .hero-logo { font-size: 4.5em; margin-bottom: 10px; animation: float 3s ease infinite; }
+        .hero h1 { font-family: 'Montserrat', sans-serif; font-size: 3.5em; font-weight: 800; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.15); }
+        .hero .subtitle { font-size: 1.3em; opacity: 0.95; margin-bottom: 22px; }
+        .hero .hero-context { max-width: 760px; margin: 0 auto 26px; font-size: 1.02em; line-height: 1.7; opacity: 0.95; }
+        .hero-badges { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 20px; }
+        .hero-badge { background: rgba(255,255,255,0.22); backdrop-filter: blur(10px); padding: 10px 25px; border-radius: 30px; font-weight: 600; font-size: 0.9em; }
+        .hero-brand { margin-top: 40px; display: flex; gap: 22px; align-items: center; justify-content: center; flex-wrap: wrap; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 0.9em; opacity: 0.95; }
+        .hero-brand .cg { letter-spacing: 3px; font-weight: 800; }
+
+        /* ===== SEGMENT ROWS ===== */
+        .seg-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px; margin-bottom: 10px; }
+        .seg-row .seg-emoji { font-size: 1.7em; }
+        .seg-row strong { font-family: 'Montserrat', sans-serif; color: var(--dark); }
+        .seg-row small { color: #777; }
+
+        /* ===== FACTOR ACCORDION ===== */
+        .factor-accordion { margin: 25px 0; }
+        .factor-item { margin-bottom: 15px; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; }
+        .factor-item:hover { box-shadow: 0 6px 25px rgba(0,0,0,0.12); }
+        .factor-header { padding: 20px 25px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.1em; color: var(--white); transition: all 0.3s ease; }
+        .factor-header .factor-tag { background: rgba(255,255,255,0.28); padding: 6px 16px; border-radius: 20px; font-size: 0.85em; font-weight: 800; }
+        .factor-header .factor-icon { font-size: 1.3em; transition: transform 0.3s ease; }
+        .factor-item.active .factor-header .factor-icon { transform: rotate(180deg); }
+        .factor-orange { background: linear-gradient(135deg, #EE7800, #C45F00); }
+        .factor-amber  { background: linear-gradient(135deg, #F9A825, #E6920A); }
+        .factor-green  { background: linear-gradient(135deg, #7BC143, #5FA130); }
+        .factor-teal   { background: linear-gradient(135deg, #00B4D8, #0090AD); }
+        .factor-body { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; background: var(--white); }
+        .factor-item.active .factor-body { max-height: 400px; }
+        .factor-content { padding: 22px 25px; color: #555; line-height: 1.8; }
+        .factor-content strong { color: var(--dark); }
+
+        /* ===== MÉTODOS / TIMELINE DE IMPLEMENTACIÓN ===== */
+        .method { border-radius: 18px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.12); margin-bottom: 34px; }
+        .method.m-orange { --m1:#EE7800; --m2:#C45F00; --msoft:rgba(238,120,0,0.07); }
+        .method.m-green  { --m1:#7BC143; --m2:#5FA130; --msoft:rgba(123,193,67,0.10); }
+        .method.m-teal   { --m1:#00B4D8; --m2:#0090AD; --msoft:rgba(0,180,216,0.09); }
+        .method.m-purple { --m1:#9B59B6; --m2:#7D3C98; --msoft:rgba(155,89,182,0.08); }
+        .method-head { background: linear-gradient(135deg, var(--m1), var(--m2)); color:#fff; padding: 24px 34px; }
+        .method-head h3 { font-family:'Montserrat'; font-size:1.55em; font-weight:800; display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+        .method-head .method-quote { font-style:italic; opacity:0.93; font-size:1em; }
+        .method-body { background:#f7f8fb; padding: 28px 34px 34px; }
+        .tl-title { text-align:center; font-family:'Montserrat'; font-weight:800; font-size:1.5em; color:var(--m2); margin-bottom:6px; }
+        .tl-sub { text-align:center; font-style:italic; color:#666; margin-bottom:6px; }
+
+        .tl { position:relative; padding: 58px 8px 52px; }
+        .tl-track { display:flex; align-items:center; justify-content:space-between; position:relative; }
+        .tl-track::before { content:''; position:absolute; left:1.5%; right:1.5%; top:50%; height:4px; transform:translateY(-50%); border-radius:2px; z-index:0; background: linear-gradient(90deg, var(--m1), var(--m2)); }
+        .tl-node { position:relative; z-index:1; display:flex; align-items:center; justify-content:center; }
+        .tl-week { width:24px; height:24px; border-radius:50%; background:#fff; border:4px solid var(--m2); box-shadow:0 2px 6px rgba(0,0,0,0.12); }
+        .tl-act { width:50px; height:50px; border-radius:50%; background: linear-gradient(135deg, var(--m1), var(--m2)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.3em; box-shadow:0 4px 14px rgba(0,0,0,0.22); }
+        .tl-label { position:absolute; left:50%; transform:translateX(-50%); width:100px; text-align:center; font-family:'Montserrat'; font-weight:700; font-size:0.66em; text-transform:uppercase; letter-spacing:0.5px; line-height:1.25; color:#54606e; }
+        .tl-label.below { top: calc(100% + 10px); }
+        .tl-label.above { bottom: calc(100% + 10px); }
+        .tl-label.wk { color:#7a8694; font-weight:600; }
+
+        .alt-sub { font-family:'Montserrat'; font-weight:800; color:var(--m2); margin: 22px 0 2px; display:flex; align-items:center; gap:8px; font-size:1.05em; }
+        .tl-auto { border:2px solid var(--m2); border-radius:14px; background:var(--msoft); padding:16px 24px; display:flex; align-items:center; gap:26px; margin-top:6px; }
+        .tl-auto-lbl { font-family:'Montserrat'; font-weight:800; color:var(--m2); font-size:1.05em; line-height:1.2; white-space:nowrap; }
+        .tl-auto-pins { display:flex; justify-content:space-around; flex:1; gap:10px; flex-wrap:wrap; }
+        .tl-auto-pin { display:flex; flex-direction:column; align-items:center; gap:8px; }
+        .tl-auto-pin .pin-lbl { font-family:'Montserrat'; font-weight:700; font-size:0.6em; text-transform:uppercase; letter-spacing:0.5px; color:var(--m2); text-align:center; line-height:1.2; }
+        .tl-auto-pin .pin-c { width:42px; height:42px; border-radius:50%; background: linear-gradient(135deg, var(--m1), var(--m2)); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1em; box-shadow:0 3px 10px rgba(0,0,0,0.18); }
+        @media (max-width: 768px) {
+            .tl-auto { flex-direction:column; gap:14px; }
+            .tl-label { font-size:0.55em; width:74px; }
+        }
+
+        /* ===== CARACTERÍSTICAS DE MÉTODO ===== */
+        .features { background:#fff; border:2px solid var(--m2); border-radius:14px; padding:22px 26px; margin-top:24px; }
+        .features h4 { font-family:'Montserrat'; font-weight:800; color:var(--m2); font-size:1.15em; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+        .features ul { list-style:none; padding:0; }
+        .features li { position:relative; padding:7px 0 7px 28px; color:#444; line-height:1.5; }
+        .features li::before { content:'✓'; position:absolute; left:2px; color:var(--m2); font-weight:800; }
+        .features .ideal { margin-top:14px; background:var(--msoft); border-radius:10px; padding:12px 16px; color:#445; line-height:1.5; }
+        .features .ideal strong { color:var(--m2); }
+
+        /* ===== FACTOR COLORS / CONTENT (Valor de la Compañía) ===== */
+        .factor-purple { background: linear-gradient(135deg, #9B59B6, #7D3C98); }
+        .factor-red    { background: linear-gradient(135deg, #EC7063, #C0392B); }
+        .factor-blue   { background: linear-gradient(135deg, #2E86C1, #1A5276); }
+        .factor-item.active .factor-body { max-height: 680px; }
+        .factor-content p { margin-bottom: 10px; }
+        .factor-content p:last-child { margin-bottom: 0; }
+        .factor-consejo { background:#FFF6EC; border-left:4px solid var(--amber); border-radius:8px; padding:12px 16px; margin-top:6px; color:#555; line-height:1.6; }
+        .factor-consejo strong { color: var(--primary-dark); }
+
+        /* ===== CUADRO DE MANDO (tarjetas de informe) ===== */
+        .cm-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:24px; margin-top:26px; }
+        @media (max-width: 1024px) { .cm-grid { grid-template-columns: repeat(2, 1fr); } }
+        /* OBSOLETO: .cm-masonry se conserva solo por compatibilidad con presentaciones antiguas. NO usar: Cuadro de Mando va siempre en .cm-grid */
+        .cm-masonry { column-count:3; column-gap:24px; margin-top:26px; }
+        .cm-masonry .cm-card { display:inline-block; width:100%; margin:0 0 24px; break-inside:avoid; -webkit-column-break-inside:avoid; }
+        @media (max-width:1024px){ .cm-masonry { column-count:2; } }
+        @media (max-width:560px){ .cm-masonry { column-count:1; } }
+        .cm-card { background:#fff; border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.1); border:1px solid #eee; overflow:hidden; display:flex; flex-direction:column; transition: box-shadow .3s, transform .3s; }
+        .cm-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-4px); }
+        .cm-card .cm-img { padding:14px 14px 0; }
+        .cm-card .cm-img img { width:100%; border-radius:8px; border:1px solid #e6e6e6; cursor:zoom-in; display:block; transition: transform .3s ease; }
+        .cm-card .cm-img img:hover { transform: scale(1.01); }
+        .cm-card .cm-body { padding:16px 22px 22px; display:flex; flex-direction:column; flex:1; }
+        .cm-titlerow { display:flex; align-items:center; gap:10px; }
+        .cm-titlerow h3 { font-family:'Montserrat'; font-size:1.18em; color:var(--dark); display:flex; align-items:center; gap:8px; }
+        .cm-badge { margin-left:auto; background:#FDEBD0; color:#B35900; font-family:'Montserrat'; font-weight:700; font-size:0.66em; text-transform:uppercase; letter-spacing:0.5px; padding:5px 12px; border-radius:20px; white-space:nowrap; }
+        .cm-desc { color:#666; line-height:1.6; font-size:0.9em; margin:10px 0 14px; border-bottom:1px dashed #e2e8ee; padding-bottom:14px; }
+        .cm-why-label { align-self:flex-start; display:inline-flex; align-items:center; gap:6px; background:linear-gradient(135deg,#3974A2,#2C5D85); color:#fff; font-family:'Montserrat'; font-weight:700; font-size:0.7em; text-transform:uppercase; letter-spacing:0.5px; padding:8px 16px; border-radius:20px; box-shadow:0 3px 10px rgba(57,116,162,0.3); }
+        .cm-why-text { background:#FFF6EC; border-radius:10px; padding:12px 16px; margin-top:10px; color:#555; line-height:1.6; font-size:0.88em; }
+        .cm-why-text strong { color:var(--primary-dark); }
+        @media (max-width: 768px) { .cm-grid { grid-template-columns: 1fr; } }
+
+        /* ===== DECISIONES (bloques numerados) ===== */
+        .dec-block { border-radius:16px; overflow:hidden; box-shadow:0 6px 24px rgba(0,0,0,0.1); margin-bottom:26px; border:1px solid #eee; }
+        .dec-head { display:flex; align-items:center; gap:18px; padding:20px 28px; background:linear-gradient(135deg, var(--primary), var(--amber)); color:#fff; }
+        .dec-num { flex-shrink:0; width:46px; height:46px; border-radius:12px; background:rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:800; font-size:1.4em; }
+        .dec-head h3 { font-family:'Montserrat',sans-serif; font-size:1.3em; margin-bottom:3px; }
+        .dec-head p { font-size:0.92em; opacity:0.95; line-height:1.45; }
+        .dec-shot { padding:22px 26px 26px; background:#f7f9fb; text-align:center; }
+        .dec-shot img { width:100%; max-width:920px; border-radius:10px; border:1px solid #e0e6ea; box-shadow:0 4px 16px rgba(0,0,0,0.1); cursor:zoom-in; transition:transform .3s ease; }
+        .dec-shot img:hover { transform:scale(1.01); }
+        /* ===== RECORRIDO POR PASOS (Cuadro de Mando y Decisiones: varias pantallas por slide) ===== */
+        .phase-intro { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:22px; color:#555; line-height:1.6; }
+        .phase-intro .badge { margin:0; }
+        * + .phase-intro { margin-top:22px; }
+        .plan-steps { position:relative; display:grid; grid-template-columns:repeat(var(--steps,9),1fr); gap:8px; margin-bottom:24px; }
+        .plan-steps::before { content:''; position:absolute; top:23px; left:calc(50% / var(--steps,9)); right:calc(50% / var(--steps,9)); height:3px; background:#e2e8ee; z-index:0; }
+        .plan-step { position:relative; z-index:1; background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:8px; font-family:'Montserrat',sans-serif; color:#777; padding:0; }
+        .plan-step .ps-num { width:46px; height:46px; border-radius:50%; background:#fff; border:3px solid #e2e8ee; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.05em; transition:all .25s ease; }
+        .plan-step .ps-label { font-size:0.74em; font-weight:700; text-align:center; line-height:1.25; }
+        .plan-step:hover .ps-num { border-color:var(--primary-light); color:var(--primary); }
+        .plan-step.active .ps-num { background:linear-gradient(135deg,var(--primary),var(--amber)); border-color:transparent; color:#fff; box-shadow:0 4px 14px rgba(0,0,0,0.18); transform:scale(1.08); }
+        .plan-step.active .ps-label { color:var(--primary-dark); }
+        .plan-panel { display:none; animation: planIn .35s ease; }
+        @keyframes planIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+        .plan-panel.active { display:block; }
+        .plan-tabs { display:flex; flex-wrap:wrap; gap:8px; padding:16px 26px 0; background:#f7f9fb; align-items:center; }
+        .plan-tabs-label { font-family:'Montserrat',sans-serif; font-weight:700; font-size:0.72em; text-transform:uppercase; letter-spacing:0.5px; color:var(--primary-dark); margin-right:4px; }
+        .plan-tab { background:#fff; border:1px solid #dfe5ea; border-radius:20px; padding:5px 13px; font-size:0.8em; color:#555; }
+        /* Capturas de Cuadro de Mando y Decisiones: todas en el mismo tamaño pequeño; clic = lightbox */
+        .plan-panel .dec-shot img, .dec-block .dec-shot img { display:block; width:520px; max-width:100%; height:260px; object-fit:contain; background:#fff; padding:8px; margin:0 auto; }
+        .plan-panel .dec-shot::after, .dec-block .dec-shot::after { content:"🔍 Haz clic en la imagen para ampliarla"; display:block; margin-top:10px; font-family:'Montserrat',sans-serif; font-weight:600; font-size:0.78em; color:var(--primary-dark); }
+        .plan-why { padding:16px 26px 0; background:#f7f9fb; }
+        .plan-why .cm-why-text { margin-top:8px; background:#fff; }
+        @media (max-width: 900px) {
+            .plan-steps { grid-template-columns:repeat(5,1fr); row-gap:16px; }
+            .plan-steps::before { display:none; }
+        }
+
+
+        /* ===== GALLERY + LIGHTBOX ===== */
+        .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; margin-top: 28px; }
+        .shot {
+            border-radius: 14px; overflow: hidden; background: #fff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1); border: 1px solid #eee;
+            cursor: zoom-in; transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .shot:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
+        .shot img { width: 100%; height: auto; display: block; background: #fff; }
+        .shot figcaption {
+            padding: 14px 18px; font-family: 'Montserrat', sans-serif; font-weight: 600;
+            color: var(--dark); font-size: 0.95em;
+            border-top: 3px solid var(--primary); background: #FFF6EC;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .shot figcaption .zoom-hint { margin-left: auto; font-size: 0.78em; color: var(--primary); font-weight: 700; }
+
+        .lightbox {
+            position: fixed; inset: 0; background: rgba(20,12,4,0.92);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 3000; padding: 30px; opacity: 0; visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease; cursor: zoom-out;
+        }
+        .lightbox.active { opacity: 1; visibility: visible; }
+        .lightbox img { max-width: 96%; max-height: 86vh; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); transform: scale(0.96); transition: transform 0.3s ease; }
+        .lightbox.active img { transform: scale(1); }
+        .lightbox-caption { color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 600; margin-top: 18px; font-size: 1.05em; text-align: center; }
+        .lightbox-close { position: fixed; top: 22px; right: 32px; color: #fff; font-size: 2.4em; cursor: pointer; opacity: 0.8; transition: all 0.2s ease; line-height: 1; }
+        .lightbox-close:hover { opacity: 1; transform: scale(1.15); }
+
+        /* ===== CARTELERA (estilo BusinessGlobal) ===== */
+        .cartelera-container { text-align: center; margin: 30px 0; }
+        .cartelera-img { max-width: 100%; height: auto; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); transition: transform 0.3s ease; cursor: zoom-in; }
+        .cartelera-img:hover { transform: scale(1.02); }
+        .cartelera-caption { margin-top: 15px; font-style: italic; color: #666; font-size: 0.95em; }
+
+        /* ===== RESERVED AVATAR BOX ===== */
+        .reserved {
+            margin: 30px auto 0; max-width: 760px; border: 2px dashed var(--primary-light); border-radius: 16px;
+            background: #FFF6EC; padding: 30px; text-align: center; color: #8a6a45;
+        }
+        .reserved h3 { font-family: 'Montserrat', sans-serif; color: var(--primary-dark); margin-bottom: 8px; }
+        .reserved code { background: #ffe6cc; padding: 2px 8px; border-radius: 6px; color: var(--primary-dark); font-size: 0.9em; }
+
+        /* ===== INGRESO / PHONE ===== */
+        .plataforma-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-top: 20px; }
+        .plataforma-steps { list-style: none; padding: 0; margin-top: 10px; }
+        .plataforma-steps li { display: flex; gap: 16px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid #f0e6da; font-size: 1.05em; color: #444; line-height: 1.5; }
+        .plataforma-steps li:last-child { border-bottom: none; }
+        .plataforma-steps .step-num { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--amber)); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', sans-serif; font-weight: 700; }
+        .plataforma-steps strong { color: var(--primary-dark); }
+        .ingreso-title { font-family:'Montserrat',sans-serif; font-weight:800; font-size:2em; color:var(--primary); line-height:1.1; margin-bottom:6px; }
+        .ingreso-title::after { content:''; display:block; width:120px; height:5px; background:var(--primary); border-radius:3px; margin-top:14px; }
+        .ingreso-list { list-style:none; padding:0; margin-top:28px; counter-reset: ing; }
+        .ingreso-list li { counter-increment: ing; position:relative; padding:14px 0 14px 42px; font-size:1.15em; color:#444; line-height:1.45; border-bottom:1px solid #f0e6da; }
+        .ingreso-list li:last-child { border-bottom:none; }
+        .ingreso-list li::before { content: counter(ing) "."; position:absolute; left:2px; top:14px; font-family:'Montserrat',sans-serif; font-weight:800; color:var(--primary); font-size:1.05em; }
+        .ingreso-list a { color:var(--primary-dark); font-weight:700; text-decoration:none; word-break:break-all; }
+        .ingreso-list a:hover { text-decoration:underline; }
+        .phone-logo small.tagline { letter-spacing:2px; color:#9aa; font-size:0.4em; }
+        .phone-mock { width: 290px; max-width: 100%; margin: 0 auto; background: #1a1a1a; border-radius: 42px; padding: 14px; box-shadow: 0 25px 60px rgba(0,0,0,0.35); animation: float 4s ease infinite; }
+        .phone-screen { background: #fff; border-radius: 30px; overflow: hidden; padding: 8px 26px 38px; position: relative; }
+        .phone-notch { width: 130px; height: 24px; background: #1a1a1a; border-radius: 0 0 16px 16px; margin: 0 auto 28px; }
+        .phone-logo { text-align: center; font-family: 'Montserrat', sans-serif; font-weight: 800; color: var(--primary); letter-spacing: 2px; font-size: 1.15em; }
+        .phone-logo small { display: block; font-size: 0.42em; letter-spacing: 3px; color: #b0b0b0; font-weight: 600; margin-top: 2px; }
+        .phone-title { text-align: center; font-size: 0.95em; color: #444; margin: 22px 0; font-weight: 600; border-top: 1px solid #eee; padding-top: 22px; }
+        .phone-field { background: #f4f4f4; border-radius: 8px; padding: 13px 14px; font-size: 0.8em; color: #9a9a9a; margin-bottom: 15px; }
+        .phone-btn { background: var(--primary); color: #fff; text-align: center; padding: 13px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 700; letter-spacing: 1px; font-size: 0.85em; margin-top: 6px; }
+        .phone-recover { text-align: center; font-size: 0.72em; color: var(--primary); margin-top: 18px; }
+
+        /* ===== CLOSING ===== */
+        .closing { text-align: center; padding: 70px 40px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; min-height: 85vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .closing .closing-emoji { font-size: 3.4em; margin-bottom: 16px; }
+        .closing h1 { font-family: 'Montserrat', sans-serif; font-size: 3.4em; color: #fff; margin-bottom: 14px; }
+        .closing p { color: rgba(255,255,255,0.92); font-size: 1.15em; max-width: 640px; margin: 0 auto 12px; line-height: 1.7; }
+        .closing .thanks-sub { font-size: 1.3em; opacity: 0.92; margin-bottom: 38px; }
+        .contact-box { display:inline-block; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.28); border-radius:16px; padding:24px 46px; margin: 4px auto 44px; backdrop-filter: blur(6px); }
+        .contact-line { font-size:1.12em; margin:9px 0; display:flex; align-items:center; gap:10px; justify-content:center; }
+        .contact-line a { color:#fff; text-decoration:none; }
+        .contact-line a:hover { text-decoration:underline; }
+        .sdn-logo { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:30px; }
+        .sdn-mark { width:48px; height:48px; border-radius:50%; border:3px solid #fff; display:flex; align-items:center; justify-content:center; font-size:1.5em; }
+        .sdn-text { text-align:left; line-height:1.08; }
+        .sdn-main { font-family:'Montserrat',sans-serif; font-weight:800; font-size:1.5em; letter-spacing:3px; display:block; }
+        .sdn-sub { font-family:'Montserrat',sans-serif; font-weight:500; letter-spacing:6px; font-size:0.72em; display:block; opacity:0.95; }
+        .sdn-col { font-size:0.62em; letter-spacing:3px; display:block; opacity:0.9; text-transform:uppercase; }
+        .sdn-img-box { display:inline-block; margin-bottom:30px; }
+        .sdn-img { width:300px; max-width:80%; height:auto; display:block; margin:0 auto; }
+        .contact-line .wa-icon { width:22px; height:22px; fill:#fff; flex-shrink:0; }
+        .brand-pill { display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.2); backdrop-filter:blur(8px); padding:11px 24px; border-radius:30px; font-family:'Montserrat',sans-serif; font-weight:700; font-size:0.95em; }
+        .social-row { display:flex; gap:16px; justify-content:center; margin:2px auto 32px; position:relative; z-index:1; }
+        .social-icon { width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.32); display:flex; align-items:center; justify-content:center; transition:transform 0.2s ease, background 0.2s ease; }
+        .social-icon:hover { background:rgba(255,255,255,0.32); transform:translateY(-3px); }
+        .social-icon svg { width:22px; height:22px; fill:#fff; }
+
+        /* ===== SECTION DIVIDER (slides separadoras) ===== */
+        .section-divider {
+            min-height: 85vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 60px 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--amber) 60%, #FFC979 100%);
+            color: var(--white); position: relative; overflow: hidden;
+        }
+        .section-divider::before {
+            content: ''; position: absolute; top: -20%; left: -10%; width: 480px; height: 480px;
+            background: rgba(255,255,255,0.08); border-radius: 50%;
+        }
+        .section-divider::after {
+            content: ''; position: absolute; bottom: -25%; right: -10%; width: 380px; height: 380px;
+            background: rgba(255,255,255,0.08); border-radius: 50%;
+        }
+        .section-divider .sd-icon { font-size: 4.5em; margin-bottom: 18px; position: relative; z-index: 1; animation: float 3s ease infinite; }
+        .section-divider .sd-eyebrow { font-family: 'Montserrat', sans-serif; font-weight: 700; letter-spacing: 5px; font-size: 0.95em; opacity: 0.85; margin-bottom: 14px; position: relative; z-index: 1; text-transform: uppercase; }
+        .section-divider h1 { font-family: 'Montserrat', sans-serif; font-size: 3.4em; font-weight: 800; margin-bottom: 18px; position: relative; z-index: 1; text-shadow: 2px 2px 4px rgba(0,0,0,0.15); }
+        .section-divider p { font-size: 1.2em; opacity: 0.95; max-width: 680px; margin: 0 auto; line-height: 1.6; position: relative; z-index: 1; }
+        .section-divider .sd-rule { width: 90px; height: 4px; background: rgba(255,255,255,0.7); border-radius: 2px; margin: 26px auto 0; position: relative; z-index: 1; }
+        @media (max-width: 768px) { .section-divider h1 { font-size: 2.1em; } }
+
+        /* ===== INTRO OVERLAY ===== */
+        .intro-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 2000; transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        .intro-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .intro-overlay .intro-logo { margin-bottom: 16px; animation: float 3s ease infinite; }
+        .cover-photo { width: 440px; max-width: 84%; height: auto; display: block; margin: 0 auto; border-radius: 18px; border: 4px solid rgba(255,255,255,0.9); box-shadow: 0 16px 40px rgba(0,0,0,0.30); }
+        .hero .hero-logo .cover-photo { width: 380px; }
+        .intro-overlay h1 { font-family: 'Montserrat', sans-serif; font-size: 4em; color: var(--white); font-weight: 800; margin-bottom: 14px; text-align: center; }
+        .intro-overlay p { color: rgba(255,255,255,0.85); font-size: 1.3em; margin-bottom: 40px; text-align: center; padding: 0 20px; }
+        .start-btn {
+            background: var(--white); color: var(--primary-dark); border: none;
+            padding: 18px 50px; border-radius: 40px;
+            font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.2em;
+            cursor: pointer; transition: all 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .start-btn:hover { transform: scale(1.05); box-shadow: 0 15px 40px rgba(0,0,0,0.3); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fff3e6; }
+        ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        @media (max-width: 768px) {
+            .two-col, .plataforma-cols { grid-template-columns: 1fr; }
+            .slide-header h1 { font-size: 1.8em; }
+            .hero h1 { font-size: 2.2em; }
+            .value-chain { flex-direction: column; }
+            .chain-arrow { transform: rotate(90deg); }
+            .slide-content { padding: 30px 25px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===================== INTRO OVERLAY ===================== -->
+<div class="intro-overlay" id="introOverlay">
+    <div class="intro-logo">
+<img class="cover-photo" src="assets/portada.png" alt="BusinessChef" onerror="this.style.display='none'">
+    </div>
+    <h1>BusinessChef</h1>
+    <p>Planificación y Gestión de un Restaurante</p>
+    <button class="start-btn" onclick="startPresentation()">▶ INICIAR PRESENTACIÓN</button>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width: 0%"></div>
+
+<div class="presentation-container">
+
+    <!-- ===================== SLIDE: PORTADA + CONTEXTO ===================== -->
+    <div class="slide active" id="slide1">
+        <div class="hero">
+            <div class="hero-logo">
+<img class="cover-photo" src="assets/portada.png" alt="BusinessChef" onerror="this.style.display='none'">
+            </div>
+            <h1>BusinessChef</h1>
+            <p class="subtitle">Planificación y Gestión de un Restaurante</p>
+            <p class="hero-context">
+                En BusinessChef tu equipo emprende un nuevo restaurante: analiza la demanda de una ciudad con 4 distritos, elige el local, diseña las instalaciones y la carta, organiza la sala y la plantilla, define el marketing y los precios y proyecta los resultados a 3 años. Después compite durante <strong>3 periodos</strong> contra otros restaurantes del mismo mercado, ajustando carta, precios, servicio, personal y financiación para hacer crecer el <strong>Valor de la Compañía</strong>.
+            </p>
+            <div class="hero-badges">
+                <span class="hero-badge">🎯 Nivel 4-5 · Emprendimiento</span>
+                <span class="hero-badge">🏆 Competitivo</span>
+                <span class="hero-badge">⏱️ 24-48 horas</span>
+                <span class="hero-badge">🍽️ Restaurante</span>
+            </div>
+            <div class="hero-brand">
+                <span class="cg">C O M P A N Y G A M E</span>
+                <span>•</span>
+                <span>Simuladores de Negocios Colombia</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: CARTELERA + AVATARES ===================== -->
+    <div class="slide" id="slide2">
+        <div class="slide-header">
+            <h1>🎮 Cartelera de Simuladores</h1>
+            <h2>El portafolio CompanyGame y sus avatares de IA</h2>
+            <div class="slide-number">01</div>
+        </div>
+        <div class="slide-content">
+            <p style="color:#555;line-height:1.7;">CompanyGame ofrece una amplia gama de simuladores de negocio organizados por nivel de dificultad y área de conocimiento. <strong style="color:var(--primary-dark);">BusinessChef</strong> se ubica en el área de <strong>Emprendimiento</strong>, con temáticas de finanzas, marketing de servicios y operaciones.</p>
+
+            <div class="cartelera-container">
+                <img class="cartelera-img" src="assets/cartelera.jpg" alt="Cartelera de simuladores CompanyGame" loading="lazy" onclick="openLightbox('assets/cartelera.jpg','Cartelera completa de simuladores CompanyGame — Niveles 1 a 7 por área de negocio')">
+                <div class="cartelera-caption">Cartelera completa de simuladores CompanyGame — Niveles 1 a 7 por área de negocio</div>
+            </div>
+
+            <div class="cartelera-container" id="avatares-container">
+                <img class="cartelera-img" src="assets/avatares.png" alt="Avatares de IA de los simuladores CompanyGame" loading="lazy"
+                     onclick="openLightbox('assets/avatares.png','Avatares de IA implementados en los simuladores CompanyGame')"
+                     onerror="this.closest('#avatares-container').style.display='none'; var p=document.getElementById('avatares-pending'); if(p) p.style.display='block';">
+                <div class="cartelera-caption">Avatares de IA implementados en los simuladores CompanyGame</div>
+            </div>
+
+            <div class="reserved" id="avatares-pending" style="display:none;">
+                <h3>🤖 Avatares de IA — pendiente de archivo</h3>
+                <p>Guarda la imagen de avatares como <code>assets/avatares.png</code> en la carpeta del proyecto y aparecerá aquí automáticamente, con el mismo estilo que la cartelera.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: INGRESO A LA PLATAFORMA ===================== -->
+    <div class="slide" id="slide3">
+        <div class="slide-header">
+            <h1>🙌 Ingreso a la Plataforma</h1>
+            <h2>Así accedes para empezar a competir</h2>
+            <div class="slide-number">02</div>
+        </div>
+        <div class="slide-content">
+            <div class="plataforma-cols">
+                <div>
+                    <ol class="ingreso-list">
+                        <li><a href="https://plataforma.companygame.net/">https://plataforma.companygame.net/</a></li>
+                        <li>Usuario y código personal (contraseña)</li>
+                        <li>Uso 100% en la nube</li>
+                        <li>Desde cualquier dispositivo y en cualquier lugar</li>
+                    </ol>
+                </div>
+                <div>
+                    <div class="phone-mock">
+                        <div class="phone-screen">
+                            <div class="phone-notch"></div>
+                            <div class="phone-logo">COMPANYGAME<small class="tagline">APRENDE SIMULANDO</small></div>
+                            <div class="phone-title">Acceso a la plataforma CompanyGame</div>
+                            <div class="phone-field">E-mail <span style="color:var(--accent-red);">*</span></div>
+                            <div class="phone-field">Código personal <span style="color:var(--accent-red);">*</span></div>
+                            <div class="phone-btn">ENTRAR</div>
+                            <div class="phone-recover">¿Olvidó su Código personal? / Recupere su contraseña</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: DIVISORIA — ENTORNO DE SIMULACIÓN [FIJO] ===================== -->
+    <div class="slide" id="slide4">
+        <div class="section-divider">
+            <div class="sd-icon">🖥️</div>
+            <div class="sd-eyebrow">Sección</div>
+            <h1>Entorno de Simulación</h1>
+            <p>Conoce la plataforma antes de empezar a competir</p>
+            <div class="sd-rule"></div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: MANUAL DEL SIMULADOR [FIJO — portada/link pendientes] ===================== -->
+    <div class="slide" id="slide5">
+        <div class="slide-header">
+            <h1>📖 Manual del Simulador</h1>
+            <h2>Tu guía de referencia para cada decisión del periodo</h2>
+            <div class="slide-number">03</div>
+        </div>
+        <div class="slide-content">
+            <div class="plataforma-cols">
+                <div>
+                    <div class="cartelera-container" id="manual-container">
+                        <img class="cartelera-img" src="assets/manual-cover.png" alt="Portada del Manual de BusinessChef" loading="lazy"
+                             onclick="openLightbox('assets/manual-cover.png','Manual de BusinessChef')"
+                             onerror="this.closest('#manual-container').style.display='none'; var p=document.getElementById('manual-pending'); if(p) p.style.display='block';">
+                    </div>
+                    <div class="reserved" id="manual-pending" style="display:none;">
+                        <h3>📖 Foto del manual — pendiente de archivo</h3>
+                        <p>Guarda la portada o una captura del manual como <code>assets/manual-cover.png</code> en la carpeta del proyecto y aparecerá aquí automáticamente.</p>
+                    </div>
+                </div>
+                <div>
+                    <p style="color:#555;line-height:1.7;margin-bottom:24px;">El manual explica en detalle cada área de decisión, las fórmulas del simulador y cómo interpretar el Cuadro de Mando. Consúltalo siempre que tengas dudas antes de enviar tus decisiones.</p>
+                    <a href="assets/MU_BusinessChef.pdf" target="_blank" rel="noopener" class="phone-btn" style="display:block;text-decoration:none;padding:16px;font-size:0.95em;">📥 DESCARGAR EL MANUAL</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ===================== SLIDE: ¿QUÉ ES? [VARIABLE] ===================== -->
+    <div class="slide" id="slide6">
+        <div class="slide-header">
+            <h1>¿Qué es BusinessChef?</h1>
+            <h2>Planificación y gestión de un restaurante</h2>
+            <div class="slide-number">04</div>
+        </div>
+        <div class="slide-content">
+            <div class="card-grid cols4">
+                <div class="card">
+                    <div class="card-icon">🎯</div>
+                    <h3>Tu Misión</h3>
+                    <p>Planificar un <strong>nuevo restaurante</strong> —ubicación, instalaciones, equipamiento, carta, personal y financiación— y gestionarlo durante <strong>3 periodos</strong> compitiendo con otros restaurantes del mismo mercado.</p>
+                </div>
+                <div class="card bd-amber">
+                    <div class="card-icon">🏙️</div>
+                    <h3>El Mercado</h3>
+                    <p>Una ciudad con <strong>4 distritos</strong> y habitantes en 5 niveles de renta, <strong>5 segmentos</strong> de comensales y dos servicios: <strong>comida</strong> (mediodía) y <strong>cena</strong>.</p>
+                </div>
+                <div class="card bd-green">
+                    <div class="card-icon">🔄</div>
+                    <h3>Dos Fases</h3>
+                    <p><strong>Planificar</strong> (periodo 0): diseñas el negocio y proyectas sus resultados a 3 años. <strong>Competir</strong> (periodos 1 a 3): cada ronda es un año de gestión frente a los demás equipos.</p>
+                </div>
+                <div class="card bd-teal">
+                    <div class="card-icon">🚀</div>
+                    <h3>Sector y Nivel</h3>
+                    <p>Servicios – Restauración. <strong>Nivel 4-5</strong>, modalidad competitiva, con una duración de <strong>24 a 48 horas</strong>. Temáticas: emprendimiento, finanzas, marketing de servicios y operaciones.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: CADENA DE VALOR [VARIABLE] ===================== -->
+    <div class="slide" id="slide7">
+        <div class="slide-header">
+            <h1>🔗 Cadena de Valor</h1>
+            <h2>De la idea de negocio al servicio en la mesa</h2>
+            <div class="slide-number">05</div>
+        </div>
+        <div class="slide-content">
+            <div class="value-chain">
+                <div class="chain-box"><span class="cb-emoji">🗺️</span>Demanda y<br>Local</div>
+                <div class="chain-arrow">➜</div>
+                <div class="chain-box cb-amber"><span class="cb-emoji">🏗️</span>Instalaciones<br>y Calidades</div>
+                <div class="chain-arrow">➜</div>
+                <div class="chain-box cb-green"><span class="cb-emoji">🍝</span>Carta y<br>Organización</div>
+                <div class="chain-arrow">➜</div>
+                <div class="chain-box cb-teal"><span class="cb-emoji">💰</span>Marketing, Ingresos<br>y Resultados</div>
+                <div class="chain-arrow">➜</div>
+                <div class="chain-box"><span class="cb-emoji">🏁</span>Competir en<br>el Mercado</div>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">🗺️</div>
+                    <h3>Demanda y Local</h3>
+                    <p>Analizas los 4 distritos y los 5 segmentos, defines qué segmentos priorizas y eliges uno de los 3 tipos de local disponibles en cada distrito.</p>
+                </div>
+                <div class="card bd-amber">
+                    <div class="card-icon">🏗️</div>
+                    <h3>Instalaciones y Calidades</h3>
+                    <p>Repartes la superficie entre sala, terraza, cocina, almacén y recepción, y eliges su calidad. Aquí está la parte más importante de la inversión inicial.</p>
+                </div>
+                <div class="card bd-green">
+                    <div class="card-icon">🍝</div>
+                    <h3>Carta y Organización</h3>
+                    <p>Decides variedad, valor gastronómico, lavandería y utillaje; después, asientos, turnos, nivel de servicio, plantilla y salarios.</p>
+                </div>
+                <div class="card bd-teal">
+                    <div class="card-icon">💰</div>
+                    <h3>Marketing, Ingresos y Resultados</h3>
+                    <p>Eliges acciones y portal web, fijas precios por categoría y estimas la ocupación; el simulador proyecta resultados, balance y financiación.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🏁</div>
+                    <h3>Competir</h3>
+                    <p>Abres el restaurante frente a los demás equipos durante 3 periodos y compruebas si se cumplen las previsiones de tu plan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: PRODUCCIÓN / INSUMOS → LA CARTA Y LA SALA [VARIABLE] ===================== -->
+    <div class="slide" id="slide8">
+        <div class="slide-header">
+            <h1>🍝 La Carta y la Sala</h1>
+            <h2>Oferta gastronómica, costes del plato y capacidad del restaurante</h2>
+            <div class="slide-number">06</div>
+        </div>
+        <div class="slide-content">
+            <p style="color:#555;line-height:1.7;">La carta es, quizá, la decisión más importante de un restaurante. Es la misma para comida y cena y se organiza en <strong>9 categorías</strong>: ensaladas, entrantes, sándwiches y hamburguesas, carnes, pizza y pasta, aguas y refrescos, vinos, postres y café, y menú diario. Cada segmento consume distinto: por ejemplo, de cada 100 comensales Healthy, 85 piden ensalada.</p>
+
+            <table class="data-table">
+                <thead>
+                    <tr><th>Decisión</th><th>Rango</th><th>Qué provoca</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>🍽️ Variedad por categoría</td><td>0 a 15 platos</td><td>Con 0 la categoría sale de la carta; desde 10 variedades el restaurante se especializa en ella.</td></tr>
+                    <tr><td>⭐ Valor gastronómico</td><td>1 a 5</td><td>Elaboración, guarnición y presentación: sube la satisfacción, pero también los costes.</td></tr>
+                    <tr><td>🥩 Materia prima</td><td>20 % a 35 % del precio</td><td>Coste base del plato según la categoría; varía con la variedad y el valor gastronómico.</td></tr>
+                    <tr><td>🧺 Lavandería y 🍴 utillaje</td><td>5 niveles</td><td>Coste por comensal: a mayor nivel, mejor servicio y más gasto.</td></tr>
+                    <tr><td>🪑 Coeficiente m²/asiento</td><td>Media del sector: 1,5</td><td>Alto = más confort y menos asientos; bajo = más capacidad y menos confort.</td></tr>
+                    <tr><td>🔁 Turnos por servicio</td><td>1 a 2,5</td><td>Veces que se ocupa cada asiento en la comida o la cena; condiciona plantilla y utillaje.</td></tr>
+                </tbody>
+            </table>
+
+            <div class="card-grid cols4" style="margin-top:34px;">
+                <div class="card">
+                    <div class="card-icon">1️⃣</div>
+                    <h3>Funcional</h3>
+                    <p>Decoración y equipos básicos. No convence a los segmentos más exigentes; a otros no les importa.</p>
+                </div>
+                <div class="card bd-amber">
+                    <div class="card-icon">2️⃣</div>
+                    <h3>Estándar</h3>
+                    <p>Electrodomésticos de calidad media; la decoración resulta indiferente a los segmentos exigentes.</p>
+                </div>
+                <div class="card bd-green">
+                    <div class="card-icon">3️⃣</div>
+                    <h3>Superior</h3>
+                    <p>La calidad más alta del mercado, con diseño profesional: muy valorada por los segmentos exigentes.</p>
+                </div>
+                <div class="card bd-teal">
+                    <div class="card-icon">🏗️</div>
+                    <h3>5 instalaciones</h3>
+                    <p>Sala principal, terraza (no se sirven comidas: solo café y sobremesa), cocina, almacén/cámaras y recepción/servicios.</p>
+                </div>
+            </div>
+
+            <div style="margin-top:30px; border-radius:14px; border-left:5px solid var(--cg-blue); background:#FFF6EC; padding:20px 26px;">
+                <h3 style="font-family:'Montserrat',sans-serif; color:var(--primary-dark); margin-bottom:8px;">⚙️ Eficiencia operativa</h3>
+                <p style="color:#555; line-height:1.7;">Mide la coherencia entre el tamaño de la cocina y el almacén, la plantilla y la carta. Una oferta con mucha variedad y alto valor gastronómico necesita más espacio de cocina y almacén, y un personal más cualificado.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: ÁREAS DE DECISIÓN [VARIABLE] ===================== -->
+    <div class="slide" id="slide9">
+        <div class="slide-header">
+            <h1>⚙️ Áreas de Decisión</h1>
+            <h2>8 apartados para planificar y 8 frentes para gestionar tu restaurante</h2>
+            <div class="slide-number">07</div>
+        </div>
+        <div class="slide-content">
+            <h3 style="font-family:'Montserrat',sans-serif; color:var(--primary-dark); margin-bottom:12px;">🧭 Fase 1 · Planificación (periodo 0)</h3>
+            <div style="margin-bottom:26px;">
+                <span class="badge badge-orange">1 · Demanda</span>
+                <span class="badge badge-amber">2 · Instalaciones</span>
+                <span class="badge badge-green">3 · Carta</span>
+                <span class="badge badge-teal">4 · Marketing</span>
+                <span class="badge badge-purple">5 · Organización</span>
+                <span class="badge badge-orange">6 · Ingresos</span>
+                <span class="badge badge-amber">7 · Resultados</span>
+                <span class="badge badge-green">8 · Evaluación</span>
+            </div>
+            <h3 style="font-family:'Montserrat',sans-serif; color:var(--primary-dark); margin-bottom:12px;">🏁 Fase 2 · Gestión (periodos 1 a 3)</h3>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">📣</div>
+                    <h3>Marketing</h3>
+                    <p>Presupuesto de promoción y prioridad de las acciones según tus segmentos.</p>
+                </div>
+                <div class="card bd-amber">
+                    <div class="card-icon">🍝</div>
+                    <h3>Carta</h3>
+                    <p>Variedad y valor gastronómico de cada categoría de producto.</p>
+                </div>
+                <div class="card bd-green">
+                    <div class="card-icon">🏷️</div>
+                    <h3>Precio medio</h3>
+                    <p>Precio de cada categoría de producto de la carta.</p>
+                </div>
+                <div class="card bd-teal">
+                    <div class="card-icon">🙋</div>
+                    <h3>Nivel de servicio</h3>
+                    <p>El nivel de servicio que quieres ofrecer a tus comensales.</p>
+                </div>
+                <div class="card bd-purple">
+                    <div class="card-icon">👥</div>
+                    <h3>Personal</h3>
+                    <p>Incentivos salariales y gastos de formación.</p>
+                </div>
+                <div class="card bd-red">
+                    <div class="card-icon">🎓</div>
+                    <h3>Capacitación</h3>
+                    <p>Presupuesto de capacitación de la organización.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">💼</div>
+                    <h3>Capital</h3>
+                    <p>Aportación de capital para reforzar la solvencia.</p>
+                </div>
+                <div class="card bd-amber">
+                    <div class="card-icon">🏦</div>
+                    <h3>Financiación</h3>
+                    <p>Crédito a largo plazo y su plazo de devolución.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: SEGMENTOS [VARIABLE] ===================== -->
+    <div class="slide" id="slide10">
+        <div class="slide-header">
+            <h1>🎯 Segmentos</h1>
+            <h2>5 perfiles de comensal repartidos en 4 distritos</h2>
+            <div class="slide-number">08</div>
+        </div>
+        <div class="slide-content">
+            <div class="two-col">
+                <div>
+                    <div class="seg-row" style="background:#FFF6EC;">
+                        <span class="seg-emoji">🍷</span>
+                        <div><strong>Gourmet</strong><br><small>Paladar exquisito y conocedor de la cocina refinada. Alto poder adquisitivo y exige un buen servicio; cada vez más jóvenes en este segmento.</small></div>
+                    </div>
+                    <div class="seg-row" style="background:#F2FAFB;">
+                        <span class="seg-emoji">🥗</span>
+                        <div><strong>Healthy</strong><br><small>Busca comer muy saludable: verduras y hortalizas. Un mercado amplio y en alza que da importancia al marketing.</small></div>
+                    </div>
+                    <div class="seg-row" style="background:#EFF9F2;">
+                        <span class="seg-emoji">👨‍👩‍👧</span>
+                        <div><strong>Familia</strong><br><small>Viene a desconectar de la rutina: quiere un espacio amplio y una carta variada, porque a menudo llega con niños.</small></div>
+                    </div>
+                    <div class="seg-row" style="background:#F1EEFB;">
+                        <span class="seg-emoji">💼</span>
+                        <div><strong>Business</strong><br><small>Exige un buen servicio de atención y un local bien ubicado; tiene un elevado nivel adquisitivo.</small></div>
+                    </div>
+                    <div class="seg-row" style="background:#FEF7E6;">
+                        <span class="seg-emoji">🍲</span>
+                        <div><strong>Menú</strong><br><small>Tiene poco tiempo y le importa mucho el precio. Es un cliente fiel y habitual que necesita un menú diario diferente.</small></div>
+                    </div>
+                </div>
+                <div>
+                    <h3 style="font-family:'Montserrat',sans-serif; color:var(--primary-dark); margin-bottom:14px;">🏙️ El mercado: 4 distritos</h3>
+                    <p style="color:#555; line-height:1.7; margin-bottom:22px;">La ciudad se organiza en <strong>4 distritos</strong>, con habitantes en <strong>5 niveles de renta</strong>. Cada segmento pesa distinto en cada distrito, y en cada uno hay <strong>3 tipos de local</strong> para elegir. Una misma persona puede ser cliente de Menú entre semana y de Familia el fin de semana.</p>
+                    <h3 style="font-family:'Montserrat',sans-serif; color:var(--primary-dark); margin-bottom:14px;">🕛 Dos servicios</h3>
+                    <p style="color:#555; line-height:1.7; margin-bottom:22px;"><strong>Comida</strong> al mediodía, cuando gran parte de la población está trabajando, y <strong>cena</strong> por la noche, cuando se dedica más tiempo a comer.</p>
+                    <h3 style="font-family:'Montserrat',sans-serif; color:var(--primary-dark); margin-bottom:14px;">✅ Criterios de elección</h3>
+                    <div>
+                        <span class="badge badge-orange">🍝 Comida</span>
+                        <span class="badge badge-teal">💲 Precio</span>
+                        <span class="badge badge-green">🏗️ Instalaciones</span>
+                        <span class="badge badge-amber">🙋 Servicio</span>
+                        <span class="badge badge-purple">🏷️ Marca</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: VALOR DE LA COMPAÑÍA [VARIABLE] ===================== -->
+    <div class="slide" id="slide11">
+        <div class="slide-header">
+            <h1>🏆 Valor de la Compañía</h1>
+            <h2>Seis factores ponderados definen el ranking final</h2>
+            <div class="slide-number">09</div>
+        </div>
+        <div class="slide-content">
+            <p style="color:#555;line-height:1.7;">El Valor de la Compañía representa la <strong>cotización</strong> que los inversores asignan a tu restaurante: refleja los resultados de los últimos periodos y las expectativas para los siguientes. Según el valor alcanzado se establece el <strong>ranking final</strong>. Ojo: dejar decisiones sin tomar reduce tu competitividad.</p>
+
+            <div class="factor-accordion">
+                <div class="factor-item">
+                    <div class="factor-header factor-orange" onclick="toggleFactor(this)">
+                        <span>💵 Resultados Económicos</span>
+                        <span style="display:flex; align-items:center; gap:14px;"><span class="factor-tag">30%</span><span class="factor-icon">▼</span></span>
+                    </div>
+                    <div class="factor-body"><div class="factor-content">
+                        <p><strong>Descripción:</strong> Es el factor de mayor peso en el ranking.</p>
+                        <p><strong>¿Qué evalúa?</strong> Se vincula directamente con los beneficios obtenidos por la compañía: considera tanto el valor alcanzado en cada periodo como su evolución en los últimos periodos.</p>
+                        <div class="factor-consejo"><strong>💡 Consejo:</strong> Llenar el restaurante no basta: controla el coste de la materia prima, del personal y del marketing para que cada comensal deje margen.</div>
+                    </div></div>
+                </div>
+                <div class="factor-item">
+                    <div class="factor-header factor-amber" onclick="toggleFactor(this)">
+                        <span>🏷️ Valor de Marca</span>
+                        <span style="display:flex; align-items:center; gap:14px;"><span class="factor-tag">15%</span><span class="factor-icon">▼</span></span>
+                    </div>
+                    <div class="factor-body"><div class="factor-content">
+                        <p><strong>Descripción:</strong> Cómo te perciben los comensales.</p>
+                        <p><strong>¿Qué evalúa?</strong> La valoración alcanzada por la marca entre los segmentos de demanda, en una escala de 10 a 100.</p>
+                        <div class="factor-consejo"><strong>💡 Consejo:</strong> Elige las acciones de marketing y el portal web pensando en tus segmentos prioritarios: un portal masivo puede dañar la marca ante Gourmet o Business.</div>
+                    </div></div>
+                </div>
+                <div class="factor-item">
+                    <div class="factor-header factor-purple" onclick="toggleFactor(this)">
+                        <span>📊 Cuota de Mercado</span>
+                        <span style="display:flex; align-items:center; gap:14px;"><span class="factor-tag">15%</span><span class="factor-icon">▼</span></span>
+                    </div>
+                    <div class="factor-body"><div class="factor-content">
+                        <p><strong>Descripción:</strong> Te compara directamente con los demás restaurantes.</p>
+                        <p><strong>¿Qué evalúa?</strong> La participación alcanzada por tu empresa en el mercado.</p>
+                        <div class="factor-consejo"><strong>💡 Consejo:</strong> Al inicio de cada periodo revisa qué hace la competencia: sus precios, su carta y su marketing afectan a tus comensales.</div>
+                    </div></div>
+                </div>
+                <div class="factor-item">
+                    <div class="factor-header factor-teal" onclick="toggleFactor(this)">
+                        <span>🏦 Rentabilidad y Solvencia</span>
+                        <span style="display:flex; align-items:center; gap:14px;"><span class="factor-tag">15%</span><span class="factor-icon">▼</span></span>
+                    </div>
+                    <div class="factor-body"><div class="factor-content">
+                        <p><strong>Descripción:</strong> Mide la eficiencia y la salud financiera.</p>
+                        <p><strong>¿Qué evalúa?</strong> La relación entre el beneficio obtenido y el activo total, y la capacidad de hacer frente a las obligaciones de pago.</p>
+                        <div class="factor-consejo"><strong>💡 Consejo:</strong> Equilibra capital y deuda, y evita el crédito a corto plazo automático cubriendo tus necesidades de financiación.</div>
+                    </div></div>
+                </div>
+                <div class="factor-item">
+                    <div class="factor-header factor-green" onclick="toggleFactor(this)">
+                        <span>🍝 Valor de la Oferta Gastronómica</span>
+                        <span style="display:flex; align-items:center; gap:14px;"><span class="factor-tag">15%</span><span class="factor-icon">▼</span></span>
+                    </div>
+                    <div class="factor-body"><div class="factor-content">
+                        <p><strong>Descripción:</strong> La calidad de lo que sirves.</p>
+                        <p><strong>¿Qué evalúa?</strong> El valor alcanzado por la oferta gastronómica, teniendo en cuenta los segmentos de demanda prioritarios.</p>
+                        <div class="factor-consejo"><strong>💡 Consejo:</strong> Ajusta variedad y valor gastronómico a lo que consumen tus segmentos: más platos no siempre significa más valor.</div>
+                    </div></div>
+                </div>
+                <div class="factor-item">
+                    <div class="factor-header factor-red" onclick="toggleFactor(this)">
+                        <span>🙋 Nivel de Servicio</span>
+                        <span style="display:flex; align-items:center; gap:14px;"><span class="factor-tag">10%</span><span class="factor-icon">▼</span></span>
+                    </div>
+                    <div class="factor-body"><div class="factor-content">
+                        <p><strong>Descripción:</strong> La experiencia del comensal en la mesa.</p>
+                        <p><strong>¿Qué evalúa?</strong> El nivel de servicio prestado a los clientes, incluida la profesionalidad y el trato del personal.</p>
+                        <div class="factor-consejo"><strong>💡 Consejo:</strong> Nivel de servicio, salarios y formación son las palancas más directas; recuerda que también suben los costes.</div>
+                    </div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide12">
+        <div class="section-divider">
+            <div class="sd-icon">🧭</div>
+            <div class="sd-eyebrow">Sección</div>
+            <h1>Planificación</h1>
+            <p>Fase 1 · Diseña tu restaurante y proyecta sus resultados antes de abrir</p>
+            <div class="sd-rule"></div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide13">
+        <div class="slide-header">
+            <h1>🗺️ 1 · Demanda</h1>
+            <h2>Planificación — conoce el mercado antes de decidir</h2>
+            <div class="slide-number">10</div>
+        </div>
+        <div class="slide-content">
+            <div class="phase-intro">
+                <span class="badge badge-teal">10 pantallas</span>
+                <span>Primero <strong>consultas</strong> el entorno, la ciudad, los segmentos y la competencia; en la última pantalla eliges distrito y segmentos prioritarios.</span>
+            </div>
+
+            <div class="plan-steps" style="--steps:10">
+                <button class="plan-step active" onclick="showPlanStep(this,1)"><span class="ps-num">1</span><span class="ps-label">Ruta</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,2)"><span class="ps-num">2</span><span class="ps-label">Entorno</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,3)"><span class="ps-num">3</span><span class="ps-label">Datos macro</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,4)"><span class="ps-num">4</span><span class="ps-label">Tu ciudad</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,5)"><span class="ps-num">5</span><span class="ps-label">Segmentos</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,6)"><span class="ps-num">6</span><span class="ps-label">Preferencias</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,7)"><span class="ps-num">7</span><span class="ps-label">Tamaño</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,8)"><span class="ps-num">8</span><span class="ps-label">Servicios</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,9)"><span class="ps-num">9</span><span class="ps-label">Competencia</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,10)"><span class="ps-num">10</span><span class="ps-label">Directrices</span></button>
+            </div>
+
+            <div class="plan-panel active" data-step="1">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">1</div><div><h3>🗺️ Define la demanda</h3><p>Pantalla de inicio del área: qué negocio vas a crear, dónde, para quién y frente a qué competencia, en cuatro bloques de análisis.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Antes de decidir nada conviene tener el mapa completo de lo que hay que analizar: entorno, ciudad, clientes y rivales.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-dem-demanda.jpg" alt="Planificación · Demanda — Define la demanda" loading="lazy" onclick="openLightbox('assets/plan-dem-demanda.jpg','Planificación · Demanda — Define la demanda')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="2">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">2</div><div><h3>🌍 Entorno de simulación</h3><p>El sector de la restauración: las motivaciones para comer fuera (disfrutar con amigos, probar una cocina, saciar una necesidad, reuniones de trabajo) y los cinco perfiles de usuario.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Cada comensal llega por razones distintas; entender esas motivaciones es la base de una propuesta diferenciada.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-dem-entorno.jpg" alt="Planificación · Demanda — Entorno de simulación" loading="lazy" onclick="openLightbox('assets/plan-dem-entorno.jpg','Planificación · Demanda — Entorno de simulación')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="3">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">3</div><div><h3>📉 Datos macroeconómicos</h3><p>Valores del escenario: clima político y social, IPC, variación del PIB y tipo de interés.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">La economía general condiciona cuánta gente come fuera y cuánto te costará financiarte.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-dem-macro.jpg" alt="Planificación · Demanda — Datos macroeconómicos" loading="lazy" onclick="openLightbox('assets/plan-dem-macro.jpg','Planificación · Demanda — Datos macroeconómicos')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="4">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">4</div><div><h3>🏙️ Presentación de tu ciudad</h3><p>Población de los 4 distritos, su reparto por niveles socioeconómicos (A a E), cuántas veces por semana come fuera cada nivel y una ficha de cada distrito.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">El nivel A come fuera 6 veces por semana y el E casi nunca: dónde te ubiques cambia por completo tu demanda.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-dem-ciudad.jpg" alt="Planificación · Demanda — Presentación de tu ciudad" loading="lazy" onclick="openLightbox('assets/plan-dem-ciudad.jpg','Planificación · Demanda — Presentación de tu ciudad')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="5">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">5</div><div><h3>👥 Conoce el mercado</h3><p>Ficha de los 5 segmentos —Gourmet, Healthy, Familia, Business y Menú— con su perfil y lo que esperan de un restaurante.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Ponerle cara a cada segmento te ayuda a decidir a quién dirigirte y qué ofrecerle.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-dem-mercado.jpg" alt="Planificación · Demanda — Conoce el mercado" loading="lazy" onclick="openLightbox('assets/plan-dem-mercado.jpg','Planificación · Demanda — Conoce el mercado')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="6">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">6</div><div><h3>⭐ Preferencias por segmentos</h3><p>Importancia (de 1 a 5) que da cada segmento a la ubicación, el servicio, el precio, la carta y la marca al elegir restaurante.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Es la información clave para que tu propuesta encaje con los segmentos que priorices: un Gourmet casi no mira el precio.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-dem-preferencias.jpg" alt="Planificación · Demanda — Preferencias por segmentos" loading="lazy" onclick="openLightbox('assets/plan-dem-preferencias.jpg','Planificación · Demanda — Preferencias por segmentos')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="7">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">7</div><div><h3>📊 Tamaño de los segmentos</h3><p>Demanda potencial por distrito y segmento, en comensales y en porcentaje, con su gráfico.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Cuantifica dónde hay más clientes potenciales de cada tipo: la base para elegir distrito y segmentos.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-dem-tamano.jpg" alt="Planificación · Demanda — Tamaño de los segmentos" loading="lazy" onclick="openLightbox('assets/plan-dem-tamano.jpg','Planificación · Demanda — Tamaño de los segmentos')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="8">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">8</div><div><h3>🕛 Comida y cena</h3><p>Los dos servicios del restaurante y el concepto de turno: cuántas veces se ocupa cada asiento en un servicio (de 1 a 2,5).</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Comida y cena atraen públicos y hábitos distintos, y los turnos multiplican tu capacidad… y tu plantilla.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-dem-servicios.jpg" alt="Planificación · Demanda — Comida y cena" loading="lazy" onclick="openLightbox('assets/plan-dem-servicios.jpg','Planificación · Demanda — Comida y cena')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="9">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">9</div><div><h3>🍽️ Conoce a la competencia</h3><p>Los restaurantes que ya operan en la ciudad: distrito, ocupación, tamaño, ticket medio, nivel de servicio, calidad de instalaciones y una descripción de cada uno.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Saber qué ofrecen los rivales de cada distrito te ayuda a encontrar un hueco y a no competir solo en precio.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-dem-competencia.jpg" alt="Planificación · Demanda — Conoce a la competencia" loading="lazy" onclick="openLightbox('assets/plan-dem-competencia.jpg','Planificación · Demanda — Conoce a la competencia')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="10">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">10</div><div><h3>🎯 Define directrices</h3><p>Asignas una prioridad de 1 a 5 a cada segmento (máximo 15 puntos en total), eliges el distrito y describes tu negocio en pocas palabras.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Es la decisión que condiciona todo el plan: no puedes priorizarlo todo, así que eliges a quién servir y dónde.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-dem-directrices.jpg" alt="Planificación · Demanda — Define directrices" loading="lazy" onclick="openLightbox('assets/plan-dem-directrices.jpg','Planificación · Demanda — Define directrices')"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="slide" id="slide14">
+        <div class="slide-header">
+            <h1>🏗️ 2 · Instalaciones</h1>
+            <h2>Planificación — local, superficie y calidades del restaurante</h2>
+            <div class="slide-number">11</div>
+        </div>
+        <div class="slide-content">
+            <div class="phase-intro">
+                <span class="badge badge-teal">10 pantallas</span>
+                <span>Analizas los locales del distrito elegido, seleccionas uno y repartes su superficie y su calidad: aquí se decide <strong>la mayor parte de la inversión</strong>.</span>
+            </div>
+
+            <div class="plan-steps" style="--steps:10">
+                <button class="plan-step active" onclick="showPlanStep(this,1)"><span class="ps-num">1</span><span class="ps-label">Inicio</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,2)"><span class="ps-num">2</span><span class="ps-label">Locales</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,3)"><span class="ps-num">3</span><span class="ps-label">Capacidad</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,4)"><span class="ps-num">4</span><span class="ps-label">Selección</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,5)"><span class="ps-num">5</span><span class="ps-label">Instalaciones</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,6)"><span class="ps-num">6</span><span class="ps-label">Preferencias</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,7)"><span class="ps-num">7</span><span class="ps-label">Distribución</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,8)"><span class="ps-num">8</span><span class="ps-label">Calidades</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,9)"><span class="ps-num">9</span><span class="ps-label">Evaluación</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,10)"><span class="ps-num">10</span><span class="ps-label">Inversión</span></button>
+            </div>
+
+            <div class="plan-panel active" data-step="1">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">1</div><div><h3>🏠 Define tu producto</h3><p>Pantalla de inicio: seleccionar el local, distribuir la superficie entre las zonas y fijar la calidad de las instalaciones.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Ordena el recorrido: primero el local, después el espacio y la calidad, y al final la inversión total.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ins-producto.jpg" alt="Planificación · Instalaciones — Define tu producto" loading="lazy" onclick="openLightbox('assets/plan-ins-producto.jpg','Planificación · Instalaciones — Define tu producto')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="2">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">2</div><div><h3>🏢 Locales disponibles</h3><p>Los 3 locales de cada distrito: superficie, plazas de parking, accesibilidad, tipo de edificio, estado de conservación, alquiler mensual y precio de compra.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Un local grande da capacidad, pero deja menos presupuesto para calidad o formación del personal.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ins-locales.jpg" alt="Planificación · Instalaciones — Locales disponibles" loading="lazy" onclick="openLightbox('assets/plan-ins-locales.jpg','Planificación · Instalaciones — Locales disponibles')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="3">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">3</div><div><h3>🪑 Analiza la capacidad</h3><p>Indicas los m² del local y ves cuántos comensales podrías atender y qué porcentaje de la demanda de cada distrito y segmento supondría.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Te ayuda a elegir un local del tamaño que de verdad necesitas para la demanda que esperas captar.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ins-capacidad.jpg" alt="Planificación · Instalaciones — Analiza la capacidad" loading="lazy" onclick="openLightbox('assets/plan-ins-capacidad.jpg','Planificación · Instalaciones — Analiza la capacidad')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="4">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">4</div><div><h3>✅ Selección del local</h3><p>Eliges uno de los locales del distrito definido en Demanda, comparando sus características.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Una vez en gestión el local ya no se cambia: es una decisión estratégica de largo plazo.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ins-seleccion.jpg" alt="Planificación · Instalaciones — Selección del local" loading="lazy" onclick="openLightbox('assets/plan-ins-seleccion.jpg','Planificación · Instalaciones — Selección del local')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="5">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">5</div><div><h3>🍳 Instalaciones del restaurante</h3><p>Las 5 zonas: sala principal (de media, el 60 % de la superficie), terraza, cocina, almacén/cámaras y recepción/servicios.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Cada zona aporta algo distinto a la experiencia del comensal y al funcionamiento de la cocina.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ins-instalaciones.jpg" alt="Planificación · Instalaciones — Instalaciones del restaurante" loading="lazy" onclick="openLightbox('assets/plan-ins-instalaciones.jpg','Planificación · Instalaciones — Instalaciones del restaurante')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="6">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">6</div><div><h3>⭐ Preferencias de los segmentos</h3><p>Tamaño (pequeño a grande) y calidad (muy baja a muy alta) que prefiere cada segmento en cada instalación.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Dimensionas el restaurante pensando en tus segmentos: el Gourmet valora la cocina; el Business, una sala amplia.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ins-preferencias.jpg" alt="Planificación · Instalaciones — Preferencias de los segmentos" loading="lazy" onclick="openLightbox('assets/plan-ins-preferencias.jpg','Planificación · Instalaciones — Preferencias de los segmentos')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="7">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">7</div><div><h3>📐 Distribución de la superficie</h3><p>Repartes los m² del local entre las zonas, con la superficie mínima recomendada para un restaurante pequeño, mediano o grande.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Si quedan m² desocupados o te alejas mucho de la distribución de referencia, la evaluación lo penaliza.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ins-distribucion.jpg" alt="Planificación · Instalaciones — Distribución de la superficie" loading="lazy" onclick="openLightbox('assets/plan-ins-distribucion.jpg','Planificación · Instalaciones — Distribución de la superficie')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="8">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">8</div><div><h3>💎 Calidad de instalaciones y equipamientos</h3><p>Eliges la calidad (funcional, estándar o superior) de la obra y del equipamiento de cada zona, con su inversión por m².</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">La calidad atrae a los segmentos exigentes, pero cada nivel encarece la inversión inicial.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ins-calidades.jpg" alt="Planificación · Instalaciones — Calidad de instalaciones y equipamientos" loading="lazy" onclick="openLightbox('assets/plan-ins-calidades.jpg','Planificación · Instalaciones — Calidad de instalaciones y equipamientos')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="9">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">9</div><div><h3>📈 Atractivo del equipamiento</h3><p>Índice de 0 a 10 del atractivo de tus instalaciones para cada segmento, por superficie y por calidad.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Te dice si el restaurante que estás diseñando atrae a los segmentos que priorizaste.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ins-evaluacion.jpg" alt="Planificación · Instalaciones — Atractivo del equipamiento" loading="lazy" onclick="openLightbox('assets/plan-ins-evaluacion.jpg','Planificación · Instalaciones — Atractivo del equipamiento')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="10">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">10</div><div><h3>💰 Total de la inversión</h3><p>Resumen del local elegido y de la inversión en compra, edificio y equipamiento, comparada con la de los demás equipos.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Conocer la inversión total es imprescindible para planificar después la financiación.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ins-inversion.jpg" alt="Planificación · Instalaciones — Total de la inversión" loading="lazy" onclick="openLightbox('assets/plan-ins-inversion.jpg','Planificación · Instalaciones — Total de la inversión')"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="slide" id="slide15">
+        <div class="slide-header">
+            <h1>🍝 3 · Carta</h1>
+            <h2>Planificación — diseña tu oferta gastronómica</h2>
+            <div class="slide-number">12</div>
+        </div>
+        <div class="slide-content">
+            <div class="phase-intro">
+                <span class="badge badge-teal">7 pantallas</span>
+                <span>La carta es la misma para comida y cena. Consultas qué consume cada segmento y decides <strong>variedad y valor gastronómico</strong> de cada categoría.</span>
+            </div>
+
+            <div class="plan-steps" style="--steps:7">
+                <button class="plan-step active" onclick="showPlanStep(this,1)"><span class="ps-num">1</span><span class="ps-label">Inicio</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,2)"><span class="ps-num">2</span><span class="ps-label">Preferencias</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,3)"><span class="ps-num">3</span><span class="ps-label">Consumo</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,4)"><span class="ps-num">4</span><span class="ps-label">Materia prima</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,5)"><span class="ps-num">5</span><span class="ps-label">Variedad y VG</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,6)"><span class="ps-num">6</span><span class="ps-label">Coste final</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,7)"><span class="ps-num">7</span><span class="ps-label">Evaluación</span></button>
+            </div>
+
+            <div class="plan-panel active" data-step="1">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">1</div><div><h3>📜 La carta</h3><p>Pantalla de inicio: las 9 categorías de producto que puedes ofrecer, de las ensaladas al menú diario.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">La carta es quizá la decisión más importante de un restaurante: ignorar lo que prefieren tus segmentos cuesta demanda.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-car-carta.jpg" alt="Planificación · Carta — La carta" loading="lazy" onclick="openLightbox('assets/plan-car-carta.jpg','Planificación · Carta — La carta')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="2">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">2</div><div><h3>⭐ Preferencias de los segmentos</h3><p>Interés (1 a 5) de cada segmento por cada categoría: el Healthy prefiere ensaladas; la Familia, sándwiches y pizza.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Te indica qué categorías reforzar para satisfacer a tus clientes prioritarios.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-car-preferencias.jpg" alt="Planificación · Carta — Preferencias de los segmentos" loading="lazy" onclick="openLightbox('assets/plan-car-preferencias.jpg','Planificación · Carta — Preferencias de los segmentos')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="3">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">3</div><div><h3>🧮 Consumo medio</h3><p>De cada 100 comensales de cada segmento, cuántos piden cada categoría, en comida y en cena.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Marca cuántos platos venderás de cada categoría según los segmentos a los que te dirijas.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-car-consumo.jpg" alt="Planificación · Carta — Consumo medio" loading="lazy" onclick="openLightbox('assets/plan-car-consumo.jpg','Planificación · Carta — Consumo medio')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="4">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">4</div><div><h3>🥩 Coste de materia prima</h3><p>Porcentaje de referencia del coste de materia prima sobre el precio (26 % a 31 %) y cómo cambia con la variedad y el valor gastronómico.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Más variedad y más elaboración encarecen cada plato: hay que saberlo antes de decidir.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-car-materia-prima.jpg" alt="Planificación · Carta — Coste de materia prima" loading="lazy" onclick="openLightbox('assets/plan-car-materia-prima.jpg','Planificación · Carta — Coste de materia prima')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="5">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">5</div><div><h3>🍽️ Variedad y valor gastronómico</h3><p>Decides cuántos platos ofreces de cada categoría (0 a 15) y su valor gastronómico (1 a 5).</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Es el corazón de tu propuesta: con 10 o más variedades te especializas en esa categoría.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-car-variedad.jpg" alt="Planificación · Carta — Variedad y valor gastronómico" loading="lazy" onclick="openLightbox('assets/plan-car-variedad.jpg','Planificación · Carta — Variedad y valor gastronómico')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="6">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">6</div><div><h3>📉 Coste final de materia prima</h3><p>Porcentaje de gasto en materia prima sobre el precio de venta que resulta de tus decisiones, por categoría.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Comprueba el impacto real de tu carta en el margen de cada plato.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-car-coste-final.jpg" alt="Planificación · Carta — Coste final de materia prima" loading="lazy" onclick="openLightbox('assets/plan-car-coste-final.jpg','Planificación · Carta — Coste final de materia prima')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="7">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">7</div><div><h3>✅ Evaluación de la oferta</h3><p>Atractivo de tu oferta gastronómica para cada segmento, con colores: verde por encima de 7 y rojo por debajo de 5,5.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Te avisa si tu carta no encaja con los segmentos que priorizaste.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-car-evaluacion.jpg" alt="Planificación · Carta — Evaluación de la oferta" loading="lazy" onclick="openLightbox('assets/plan-car-evaluacion.jpg','Planificación · Carta — Evaluación de la oferta')"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="slide" id="slide16">
+        <div class="slide-header">
+            <h1>📣 4 · Marketing</h1>
+            <h2>Planificación — atractivo, ocupación y promoción</h2>
+            <div class="slide-number">13</div>
+        </div>
+        <div class="slide-content">
+            <div class="phase-intro">
+                <span class="badge badge-teal">8 pantallas</span>
+                <span>Evalúas el atractivo del restaurante, <strong>estimas la ocupación</strong> y decides presupuesto, acciones y portal web para darte a conocer.</span>
+            </div>
+
+            <div class="plan-steps" style="--steps:8">
+                <button class="plan-step active" onclick="showPlanStep(this,1)"><span class="ps-num">1</span><span class="ps-label">Inicio</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,2)"><span class="ps-num">2</span><span class="ps-label">Atractivo</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,3)"><span class="ps-num">3</span><span class="ps-label">Ocupación</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,4)"><span class="ps-num">4</span><span class="ps-label">Estimación</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,5)"><span class="ps-num">5</span><span class="ps-label">Acciones</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,6)"><span class="ps-num">6</span><span class="ps-label">Portal web</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,7)"><span class="ps-num">7</span><span class="ps-label">Plan de acción</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,8)"><span class="ps-num">8</span><span class="ps-label">Evaluación</span></button>
+            </div>
+
+            <div class="plan-panel active" data-step="1">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">1</div><div><h3>📣 Marketing y ventas</h3><p>Pantalla de inicio: evaluar el atractivo, analizar la ocupación, conocer las acciones y priorizar la promoción.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">El marketing conecta el restaurante que diseñaste con los clientes que necesitas para llenarlo.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-mkt-marketing.jpg" alt="Planificación · Marketing — Marketing y ventas" loading="lazy" onclick="openLightbox('assets/plan-mkt-marketing.jpg','Planificación · Marketing — Marketing y ventas')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="2">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">2</div><div><h3>✨ Atractivo del restaurante</h3><p>Resumen del atractivo de tus instalaciones y de tu carta para cada segmento.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Compáralo con tu priorización de segmentos para comprobar que tu estrategia es coherente.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-mkt-atractivo.jpg" alt="Planificación · Marketing — Atractivo del restaurante" loading="lazy" onclick="openLightbox('assets/plan-mkt-atractivo.jpg','Planificación · Marketing — Atractivo del restaurante')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="3">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">3</div><div><h3>🪑 Ocupación y capacidad</h3><p>Decides turnos de comida y cena, m² por comensal y la tasa de ocupación prevista para cada año, viendo la capacidad resultante y la de los competidores.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Una previsión de ocupación realista es la base de todos tus ingresos; las grandes variaciones no suelen ser creíbles.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-mkt-ocupacion.jpg" alt="Planificación · Marketing — Ocupación y capacidad" loading="lazy" onclick="openLightbox('assets/plan-mkt-ocupacion.jpg','Planificación · Marketing — Ocupación y capacidad')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="4">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">4</div><div><h3>📊 Estimación de comensales</h3><p>Comensales previstos por distrito y segmento y qué porcentaje de la demanda potencial supone.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Captar más del 20 % de la demanda potencial es difícil: aquí compruebas si tu previsión es realista.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-mkt-estimacion.jpg" alt="Planificación · Marketing — Estimación de comensales" loading="lazy" onclick="openLightbox('assets/plan-mkt-estimacion.jpg','Planificación · Marketing — Estimación de comensales')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="5">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">5</div><div><h3>📬 Acciones de promoción</h3><p>Las acciones disponibles: mailing, buzoneo y flyers, redes sociales, publicidad en medios y otras.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Cada acción llega mejor a unos segmentos que a otros.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-mkt-acciones.jpg" alt="Planificación · Marketing — Acciones de promoción" loading="lazy" onclick="openLightbox('assets/plan-mkt-acciones.jpg','Planificación · Marketing — Acciones de promoción')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="6">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">6</div><div><h3>🌐 Portal web</h3><p>Eliges portal (Trip Restaurant, Cuchillo y tenedor o Buscar y comer) y paquete de promoción (Básico, Oro o Premium).</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">El portal puede sumar o restar valor de marca según tus segmentos: Cuchillo y tenedor solo admite restaurantes de alto nivel.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-mkt-portal.jpg" alt="Planificación · Marketing — Portal web" loading="lazy" onclick="openLightbox('assets/plan-mkt-portal.jpg','Planificación · Marketing — Portal web')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="7">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">7</div><div><h3>🗓️ Plan de acción</h3><p>Fijas el presupuesto de marketing de cada año y la prioridad (1 a 5) de cada segmento y de cada acción.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Concentrar el presupuesto en tus segmentos y canales clave construye marca con menos gasto.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-mkt-plan.jpg" alt="Planificación · Marketing — Plan de acción" loading="lazy" onclick="openLightbox('assets/plan-mkt-plan.jpg','Planificación · Marketing — Plan de acción')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="8">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">8</div><div><h3>✅ Controles de marketing y ocupación</h3><p>Alertas sobre el gasto en marketing (mínimo recomendado: 5 % de los ingresos), la priorización de acciones y la tasa de ocupación.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Los controles en rojo señalan decisiones que conviene revisar antes de seguir.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-mkt-evaluacion.jpg" alt="Planificación · Marketing — Controles de marketing y ocupación" loading="lazy" onclick="openLightbox('assets/plan-mkt-evaluacion.jpg','Planificación · Marketing — Controles de marketing y ocupación')"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="slide" id="slide17">
+        <div class="slide-header">
+            <h1>👥 5 · Organización</h1>
+            <h2>Planificación — servicio, mantenimiento y plantilla</h2>
+            <div class="slide-number">14</div>
+        </div>
+        <div class="slide-content">
+            <div class="phase-intro">
+                <span class="badge badge-teal">9 pantallas</span>
+                <span>Defines el <strong>nivel de servicio</strong>, el mantenimiento y la plantilla de cada departamento, con su salario y su formación.</span>
+            </div>
+
+            <div class="plan-steps" style="--steps:9">
+                <button class="plan-step active" onclick="showPlanStep(this,1)"><span class="ps-num">1</span><span class="ps-label">Inicio</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,2)"><span class="ps-num">2</span><span class="ps-label">Servicio</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,3)"><span class="ps-num">3</span><span class="ps-label">Utillaje</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,4)"><span class="ps-num">4</span><span class="ps-label">Mantenimiento</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,5)"><span class="ps-num">5</span><span class="ps-label">Departamentos</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,6)"><span class="ps-num">6</span><span class="ps-label">Preferencias</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,7)"><span class="ps-num">7</span><span class="ps-label">Salario</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,8)"><span class="ps-num">8</span><span class="ps-label">Plantilla</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,9)"><span class="ps-num">9</span><span class="ps-label">Gastos</span></button>
+            </div>
+
+            <div class="plan-panel active" data-step="1">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">1</div><div><h3>👥 Organización</h3><p>Pantalla de inicio: gastos de mantenimiento, plantilla y estimación del gasto de personal.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">El personal es la cara del restaurante y una de sus mayores partidas de gasto.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-org-organizacion.jpg" alt="Planificación · Organización — Organización" loading="lazy" onclick="openLightbox('assets/plan-org-organizacion.jpg','Planificación · Organización — Organización')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="2">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">2</div><div><h3>🙋 Nivel de servicio</h3><p>Decides el nivel de servicio (1 a 5), que determina la plantilla y el coste de lavandería y utillaje.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Los segmentos exigentes lo valoran mucho, pero cada punto de servicio sube los costes.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-org-servicio.jpg" alt="Planificación · Organización — Nivel de servicio" loading="lazy" onclick="openLightbox('assets/plan-org-servicio.jpg','Planificación · Organización — Nivel de servicio')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="3">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">3</div><div><h3>🍴 Utillaje y lavandería</h3><p>Coste estimado de utillaje y lavandería por comensal según el nivel de servicio elegido.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Son costes que crecen con cada comensal: conviene tenerlos claros antes de fijar precios.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-org-utillaje.jpg" alt="Planificación · Organización — Utillaje y lavandería" loading="lazy" onclick="openLightbox('assets/plan-org-utillaje.jpg','Planificación · Organización — Utillaje y lavandería')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="4">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">4</div><div><h3>🧽 Mantenimiento y limpieza</h3><p>Presupuesto anual de mantenimiento, entre el 0,75 % y el 5 % de la inversión en local y equipamiento.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Un mal mantenimiento derrocha recursos y hace caer la calidad percibida por los clientes.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-org-mantenimiento.jpg" alt="Planificación · Organización — Mantenimiento y limpieza" loading="lazy" onclick="openLightbox('assets/plan-org-mantenimiento.jpg','Planificación · Organización — Mantenimiento y limpieza')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="5">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">5</div><div><h3>🏢 Personal por departamento</h3><p>Funciones de cada departamento: dirección, cocina, recepción-comercial, sala y mantenimiento y limpieza.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Entender qué aporta cada área ayuda a dimensionarla sin quedarse corto ni pasarse.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-org-plantilla.jpg" alt="Planificación · Organización — Personal por departamento" loading="lazy" onclick="openLightbox('assets/plan-org-plantilla.jpg','Planificación · Organización — Personal por departamento')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="6">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">6</div><div><h3>⭐ Preferencias de los clientes</h3><p>Qué espera del personal cada segmento: el Gourmet, sala y cocina muy formados; el Menú, rapidez.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">El perfil de tu plantilla debe responder a lo que valoran tus segmentos prioritarios.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-org-preferencias.jpg" alt="Planificación · Organización — Preferencias de los clientes" loading="lazy" onclick="openLightbox('assets/plan-org-preferencias.jpg','Planificación · Organización — Preferencias de los clientes')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="7">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">7</div><div><h3>💶 Nivel salarial</h3><p>Variación del salario sobre el estándar (de −12 % a +12 %) y sueldos de referencia por departamento.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Pagar poco reduce el rendimiento; pagar mucho dispara los costes: hay que encontrar el equilibrio.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-org-salario.jpg" alt="Planificación · Organización — Nivel salarial" loading="lazy" onclick="openLightbox('assets/plan-org-salario.jpg','Planificación · Organización — Nivel salarial')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="8">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">8</div><div><h3>🧑‍🍳 Plantilla y formación</h3><p>Plantilla ideal según los m² del restaurante, tu plantilla por departamento y el gasto en formación de cada año.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">La formación mejora el servicio; el tamaño de la plantilla debe ser coherente con la carta y los turnos.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-org-personal.jpg" alt="Planificación · Organización — Plantilla y formación" loading="lazy" onclick="openLightbox('assets/plan-org-personal.jpg','Planificación · Organización — Plantilla y formación')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="9">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">9</div><div><h3>🧾 Gastos totales de personal</h3><p>Salario medio, gasto en formación y gasto de personal por departamento para los 3 años.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Te permite comprobar si el coste de personal entra en tus previsiones.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-org-gastos.jpg" alt="Planificación · Organización — Gastos totales de personal" loading="lazy" onclick="openLightbox('assets/plan-org-gastos.jpg','Planificación · Organización — Gastos totales de personal')"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="slide" id="slide18">
+        <div class="slide-header">
+            <h1>💶 6 · Ingresos</h1>
+            <h2>Planificación — ocupación, precios y previsión de ingresos</h2>
+            <div class="slide-number">15</div>
+        </div>
+        <div class="slide-content">
+            <div class="phase-intro">
+                <span class="badge badge-teal">9 pantallas</span>
+                <span>Con la ocupación prevista fijas el <strong>precio medio de cada categoría</strong> y ves los ingresos, el ticket medio y el coste de las ventas.</span>
+            </div>
+
+            <div class="plan-steps" style="--steps:9">
+                <button class="plan-step active" onclick="showPlanStep(this,1)"><span class="ps-num">1</span><span class="ps-label">Inicio</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,2)"><span class="ps-num">2</span><span class="ps-label">Ocupación</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,3)"><span class="ps-num">3</span><span class="ps-label">Estimación</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,4)"><span class="ps-num">4</span><span class="ps-label">Precios</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,5)"><span class="ps-num">5</span><span class="ps-label">Materia prima</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,6)"><span class="ps-num">6</span><span class="ps-label">Consumo</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,7)"><span class="ps-num">7</span><span class="ps-label">Análisis</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,8)"><span class="ps-num">8</span><span class="ps-label">Coste ventas</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,9)"><span class="ps-num">9</span><span class="ps-label">Total</span></button>
+            </div>
+
+            <div class="plan-panel active" data-step="1">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">1</div><div><h3>💶 Ingresos</h3><p>Pantalla de inicio: precio medio por producto en comida y en cena, y total de ingresos.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Todos los ingresos del restaurante salen de la carta: precio por plato vendido.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ing-ingresos.jpg" alt="Planificación · Ingresos — Ingresos" loading="lazy" onclick="openLightbox('assets/plan-ing-ingresos.jpg','Planificación · Ingresos — Ingresos')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="2">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">2</div><div><h3>🪑 Ocupación prevista</h3><p>Tasa de ocupación estimada para comida y cena; puedes revisarla antes de fijar los precios.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Los precios deben ser coherentes con la ocupación que esperas: precio y demanda se afectan mutuamente.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ing-ocupacion.jpg" alt="Planificación · Ingresos — Ocupación prevista" loading="lazy" onclick="openLightbox('assets/plan-ing-ocupacion.jpg','Planificación · Ingresos — Ocupación prevista')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="3">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">3</div><div><h3>📊 Estimación de comensales</h3><p>Comensales previstos por distrito y segmento y su peso sobre la demanda potencial.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Comprueba que la previsión sigue siendo realista antes de calcular ingresos.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ing-estimacion.jpg" alt="Planificación · Ingresos — Estimación de comensales" loading="lazy" onclick="openLightbox('assets/plan-ing-estimacion.jpg','Planificación · Ingresos — Estimación de comensales')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="4">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">4</div><div><h3>🏷️ Precio medio por producto</h3><p>Fijas el precio medio de cada una de las 9 categorías, en comida y en cena, para los 3 años.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">El precio define tus ingresos y tu atractivo: cada segmento reacciona a él de forma distinta.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ing-precios.jpg" alt="Planificación · Ingresos — Precio medio por producto" loading="lazy" onclick="openLightbox('assets/plan-ing-precios.jpg','Planificación · Ingresos — Precio medio por producto')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="5">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">5</div><div><h3>🥩 Coste en materia prima</h3><p>Porcentaje de gasto en materia prima sobre el precio y coste resultante por categoría.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Relaciona tus precios con lo que cuesta producir cada plato.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ing-materia-prima.jpg" alt="Planificación · Ingresos — Coste en materia prima" loading="lazy" onclick="openLightbox('assets/plan-ing-materia-prima.jpg','Planificación · Ingresos — Coste en materia prima')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="6">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">6</div><div><h3>🧮 Consumo medio</h3><p>Consumo por categoría de cada 100 comensales según tus segmentos, en comida y en cena.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Explica cuántos platos de cada tipo venderás y, por tanto, de dónde vendrán tus ingresos.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ing-consumo.jpg" alt="Planificación · Ingresos — Consumo medio" loading="lazy" onclick="openLightbox('assets/plan-ing-consumo.jpg','Planificación · Ingresos — Consumo medio')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="7">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">7</div><div><h3>🔎 Análisis de ingresos</h3><p>Ingresos por categoría y desglose por servicio: ocupación, capacidad diaria, comensales, ticket medio e ingresos.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">El ticket medio resume tu política de precios: compáralo con el de referencia de cada segmento.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ing-analisis.jpg" alt="Planificación · Ingresos — Análisis de ingresos" loading="lazy" onclick="openLightbox('assets/plan-ing-analisis.jpg','Planificación · Ingresos — Análisis de ingresos')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="8">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">8</div><div><h3>🧺 Coste de las ventas</h3><p>Coste de lavandería, utillaje y materia prima para los 3 años.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Del ingreso hay que descontar estos costes para conocer tu margen real.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ing-coste-ventas.jpg" alt="Planificación · Ingresos — Coste de las ventas" loading="lazy" onclick="openLightbox('assets/plan-ing-coste-ventas.jpg','Planificación · Ingresos — Coste de las ventas')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="9">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">9</div><div><h3>💰 Estimación de ingresos</h3><p>Ingresos totales de comidas y cenas por año, con sus gráficos.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Es la cifra con la que se construye la cuenta de resultados prevista.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-ing-total.jpg" alt="Planificación · Ingresos — Estimación de ingresos" loading="lazy" onclick="openLightbox('assets/plan-ing-total.jpg','Planificación · Ingresos — Estimación de ingresos')"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="slide" id="slide19">
+        <div class="slide-header">
+            <h1>📈 7 · Resultados</h1>
+            <h2>Planificación — costes, inversión, financiación y estados financieros</h2>
+            <div class="slide-number">16</div>
+        </div>
+        <div class="slide-content">
+            <div class="phase-intro">
+                <span class="badge badge-teal">8 pantallas</span>
+                <span>Revisas costes e inversión, decides la <strong>financiación</strong> (capital y préstamos) y compruebas la cuenta de resultados y el balance previstos.</span>
+            </div>
+
+            <div class="plan-steps" style="--steps:8">
+                <button class="plan-step active" onclick="showPlanStep(this,1)"><span class="ps-num">1</span><span class="ps-label">Inicio</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,2)"><span class="ps-num">2</span><span class="ps-label">Coste ventas</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,3)"><span class="ps-num">3</span><span class="ps-label">Gastos</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,4)"><span class="ps-num">4</span><span class="ps-label">Inversión</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,5)"><span class="ps-num">5</span><span class="ps-label">Financiación</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,6)"><span class="ps-num">6</span><span class="ps-label">Resultados</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,7)"><span class="ps-num">7</span><span class="ps-label">Balance</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,8)"><span class="ps-num">8</span><span class="ps-label">Indicadores</span></button>
+            </div>
+
+            <div class="plan-panel active" data-step="1">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">1</div><div><h3>📈 Operaciones</h3><p>Pantalla de inicio: coste de las ventas, gastos de operación, estado de resultados, financiación y balance.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Aquí todas tus decisiones se traducen a números: es el examen de viabilidad del plan.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-res-operaciones.jpg" alt="Planificación · Resultados — Operaciones" loading="lazy" onclick="openLightbox('assets/plan-res-operaciones.jpg','Planificación · Resultados — Operaciones')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="2">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">2</div><div><h3>🧺 Coste de las ventas</h3><p>Comensales previstos y cálculo del margen: ingresos menos materia prima, lavandería y utillaje.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">El margen bruto indica si cada comensal deja dinero antes de los gastos fijos.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-res-coste-ventas.jpg" alt="Planificación · Resultados — Coste de las ventas" loading="lazy" onclick="openLightbox('assets/plan-res-coste-ventas.jpg','Planificación · Resultados — Coste de las ventas')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="3">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">3</div><div><h3>🧾 Gastos de operación</h3><p>Marketing, personal, mantenimiento y suministros, y gastos generales para cada año.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Te deja ver qué partidas pesan más y si el gasto es razonable para tu nivel de ingresos.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-res-gastos.jpg" alt="Planificación · Resultados — Gastos de operación" loading="lazy" onclick="openLightbox('assets/plan-res-gastos.jpg','Planificación · Resultados — Gastos de operación')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="4">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">4</div><div><h3>🏗️ Inversión prevista</h3><p>Distribución de la superficie y la inversión en local, edificio y equipamiento por zona.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">La inversión se hace en el año 0 y determina cuánta financiación necesitas.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-res-inversion.jpg" alt="Planificación · Resultados — Inversión prevista" loading="lazy" onclick="openLightbox('assets/plan-res-inversion.jpg','Planificación · Resultados — Inversión prevista')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="5">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">5</div><div><h3>🏦 Financiación</h3><p>Decides el capital que aportan los socios y los préstamos a corto y a largo plazo (importe, plazo e interés).</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Si no cubres tus necesidades se abre un crédito extraordinario, mucho más caro.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-res-financiacion.jpg" alt="Planificación · Resultados — Financiación" loading="lazy" onclick="openLightbox('assets/plan-res-financiacion.jpg','Planificación · Resultados — Financiación')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="6">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">6</div><div><h3>📑 Cuenta de resultados</h3><p>Cuenta de resultados prevista del año 0 al año 3: de los ingresos al resultado después de impuestos.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Muestra si el negocio será rentable y cuándo empezará a ganar dinero.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-res-resultados.jpg" alt="Planificación · Resultados — Cuenta de resultados" loading="lazy" onclick="openLightbox('assets/plan-res-resultados.jpg','Planificación · Resultados — Cuenta de resultados')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="7">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">7</div><div><h3>⚖️ Balance general</h3><p>Activo, patrimonio y deudas previstos, con la explicación de cada partida.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Comprueba que la estructura financiera es sana; si no, vuelves a Financiación y la ajustas.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-res-balance.jpg" alt="Planificación · Resultados — Balance general" loading="lazy" onclick="openLightbox('assets/plan-res-balance.jpg','Planificación · Resultados — Balance general')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="8">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">8</div><div><h3>🎯 Resumen de indicadores</h3><p>Tu ticket medio por segmento frente al de referencia, con colores según la desviación.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Un ticket muy alejado del de referencia en un segmento prioritario es una señal de alerta.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-res-indicadores.jpg" alt="Planificación · Resultados — Resumen de indicadores" loading="lazy" onclick="openLightbox('assets/plan-res-indicadores.jpg','Planificación · Resultados — Resumen de indicadores')"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="slide" id="slide20">
+        <div class="slide-header">
+            <h1>✅ 8 · Evaluación</h1>
+            <h2>Planificación — controles finales antes de competir</h2>
+            <div class="slide-number">17</div>
+        </div>
+        <div class="slide-content">
+            <div class="phase-intro">
+                <span class="badge badge-teal">9 pantallas</span>
+                <span>Repasas el plan apartado por apartado: los controles en <strong>rojo o naranja</strong> te indican qué revisar antes de empezar la gestión.</span>
+            </div>
+
+            <div class="plan-steps" style="--steps:9">
+                <button class="plan-step active" onclick="showPlanStep(this,1)"><span class="ps-num">1</span><span class="ps-label">Objetivos</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,2)"><span class="ps-num">2</span><span class="ps-label">Instalaciones</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,3)"><span class="ps-num">3</span><span class="ps-label">Carta</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,4)"><span class="ps-num">4</span><span class="ps-label">Ocupación</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,5)"><span class="ps-num">5</span><span class="ps-label">Personal</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,6)"><span class="ps-num">6</span><span class="ps-label">Marketing</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,7)"><span class="ps-num">7</span><span class="ps-label">Ingresos</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,8)"><span class="ps-num">8</span><span class="ps-label">Resultados</span></button>
+                <button class="plan-step" onclick="showPlanStep(this,9)"><span class="ps-num">9</span><span class="ps-label">Informes</span></button>
+            </div>
+
+            <div class="plan-panel active" data-step="1">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">1</div><div><h3>🧭 Líneas de actuación</h3><p>Escribes al menos 3 líneas de actuación por apartado: producto y servicio, ocupación e ingresos, gastos y costes, y resultados y financiación.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">✍️ Tomas decisiones</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Resumir tu estrategia por escrito obliga al equipo a ponerse de acuerdo antes de competir.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-eva-objetivos.jpg" alt="Planificación · Evaluación — Líneas de actuación" loading="lazy" onclick="openLightbox('assets/plan-eva-objetivos.jpg','Planificación · Evaluación — Líneas de actuación')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="2">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">2</div><div><h3>🏗️ Control de instalaciones</h3><p>Local elegido, distribución de la superficie, segmentos priorizados, atractivo del equipamiento e inversión.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Comprueba que local, espacio y calidad responden a tus segmentos.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-eva-instalaciones.jpg" alt="Planificación · Evaluación — Control de instalaciones" loading="lazy" onclick="openLightbox('assets/plan-eva-instalaciones.jpg','Planificación · Evaluación — Control de instalaciones')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="3">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">3</div><div><h3>🍝 Control de la carta</h3><p>Atractivo de la oferta gastronómica por segmento, con alertas en rojo y naranja.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Un rojo en un segmento prioritario indica que tu carta no le convence.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-eva-carta.jpg" alt="Planificación · Evaluación — Control de la carta" loading="lazy" onclick="openLightbox('assets/plan-eva-carta.jpg','Planificación · Evaluación — Control de la carta')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="4">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">4</div><div><h3>🪑 Control de la ocupación</h3><p>Demanda estimada por distrito y por segmento; los totales deben sumar 100.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Detecta si dependes demasiado de un distrito o de un segmento.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-eva-ocupacion.jpg" alt="Planificación · Evaluación — Control de la ocupación" loading="lazy" onclick="openLightbox('assets/plan-eva-ocupacion.jpg','Planificación · Evaluación — Control de la ocupación')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="5">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">5</div><div><h3>👥 Control de personal</h3><p>Gasto en formación sobre gasto de personal (recomendado: 1,8 %), plantilla por departamento y costes.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Señala si la formación o la plantilla se quedan cortas para el servicio que prometes.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-eva-personal.jpg" alt="Planificación · Evaluación — Control de personal" loading="lazy" onclick="openLightbox('assets/plan-eva-personal.jpg','Planificación · Evaluación — Control de personal')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="6">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">6</div><div><h3>📣 Control de marketing</h3><p>Gasto en marketing sobre ingresos (recomendado: 2,5 %), prioridad de segmentos y de acciones.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Verifica que el esfuerzo comercial es suficiente y está bien dirigido.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-eva-marketing.jpg" alt="Planificación · Evaluación — Control de marketing" loading="lazy" onclick="openLightbox('assets/plan-eva-marketing.jpg','Planificación · Evaluación — Control de marketing')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="7">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">7</div><div><h3>💶 Control de ingresos</h3><p>Ingresos por servicio y por segmento, precio por categoría y comensales previstos.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Repasa de dónde vendrán tus ingresos y si los precios son coherentes.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-eva-ingresos.jpg" alt="Planificación · Evaluación — Control de ingresos" loading="lazy" onclick="openLightbox('assets/plan-eva-ingresos.jpg','Planificación · Evaluación — Control de ingresos')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="8">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">8</div><div><h3>📈 Control de resultados y financiación</h3><p>Ratios económico-financieros (ROA, endeudamiento, beneficio sobre ingresos, ROE) con sus valores recomendados.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Son los indicadores con los que se juzga la viabilidad del plan: ROA y ROE positivos y endeudamiento entre 0,4 y 3.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-eva-resultados.jpg" alt="Planificación · Evaluación — Control de resultados y financiación" loading="lazy" onclick="openLightbox('assets/plan-eva-resultados.jpg','Planificación · Evaluación — Control de resultados y financiación')"></div>
+                </div>
+            </div>
+
+            <div class="plan-panel" data-step="9">
+                <div class="dec-block">
+                    <div class="dec-head"><div class="dec-num">9</div><div><h3>🗂️ Informes de apoyo</h3><p>Informes A y B con los requisitos mínimos del plan (ingresos, beneficio, inversión, capital, préstamos) en verde o rojo.</p></div></div>
+                    <div class="plan-tabs"><span class="plan-tabs-label">Pantalla:</span><span class="plan-tab">👁️ Consulta / análisis</span></div>
+                    <div class="plan-why"><span class="cm-why-label">💡 Por qué importa</span><p class="cm-why-text">Si todas las condiciones se cumplen, la «Evaluación Actividad Total» pasa a verde: el plan está listo.</p></div>
+                    <div class="dec-shot"><img src="assets/plan-eva-informes.jpg" alt="Planificación · Evaluación — Informes de apoyo" loading="lazy" onclick="openLightbox('assets/plan-eva-informes.jpg','Planificación · Evaluación — Informes de apoyo')"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="slide" id="slide21">
+        <div class="section-divider">
+            <div class="sd-icon">🏁</div>
+            <div class="sd-eyebrow">Sección</div>
+            <h1>Gestión</h1>
+            <p>Fase 2 · Abre tu restaurante y compite durante 3 periodos</p>
+            <div class="sd-rule"></div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide22">
+        <div class="section-divider">
+            <div class="sd-icon">📊</div>
+            <div class="sd-eyebrow">Sección</div>
+            <h1>Cuadro de Mando</h1>
+            <p>Así verás los resultados de tu empresa en el simulador</p>
+            <div class="sd-rule"></div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide23">
+        <div class="slide-header">
+            <h1>📊 Cuadro de Mando</h1>
+            <h2>Los informes para analizar tu restaurante y compararte con la competencia</h2>
+            <div class="slide-number">18</div>
+        </div>
+        <div class="slide-content">
+            <div class="reserved">
+                <h3>📊 Cuadro de Mando — pendiente de capturas</h3>
+                <p>Se completa cuando el grupo de prueba pase a la fase de Gestión (periodo 1).</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide24">
+        <div class="section-divider">
+            <div class="sd-icon">🕹️</div>
+            <div class="sd-eyebrow">Sección</div>
+            <h1>Las Decisiones del Simulador</h1>
+            <p>Las pantallas donde introduces tus decisiones cada periodo</p>
+            <div class="sd-rule"></div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide25">
+        <div class="slide-header">
+            <h1>🕹️ Las Decisiones del Simulador</h1>
+            <h2>Las pantallas para ajustar tu restaurante en cada periodo de gestión</h2>
+            <div class="slide-number">19</div>
+        </div>
+        <div class="slide-content">
+            <div class="reserved">
+                <h3>🕹️ Decisiones de Gestión — pendiente de capturas</h3>
+                <p>Se completa cuando el grupo de prueba pase a la fase de Gestión (periodo 1).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: MÉTODOS DE IMPLEMENTACIÓN ===================== -->
+    <div class="slide" id="slide26">
+        <div class="slide-header">
+            <h1>📚 Métodos de Implementación</h1>
+            <h2>Cuatro formas de integrar el simulador en tu programa académico</h2>
+            <div class="slide-number">20</div>
+        </div>
+        <div class="slide-content">
+
+            <!-- MÉTODO DEDUCTIVO -->
+            <div class="method m-orange">
+                <div class="method-head">
+                    <h3>🔵 Método Deductivo</h3>
+                    <div class="method-quote">"El simulador como herramienta de demostración de aprendizaje"</div>
+                </div>
+                <div class="method-body">
+                    <div class="tl-title">Línea de Tiempo de Implementación</div>
+                    <div class="tl-sub">Parte de la teoría hacia la práctica. Ideal para validar conocimientos previos.</div>
+                    <div class="tl"><div class="tl-track">
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 0</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 6</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 12</span></div>
+                        <div class="tl-node"><span class="tl-act">📖</span><span class="tl-label above">Manual</span></div>
+                        <div class="tl-node"><span class="tl-act">📊</span><span class="tl-label below">Cuadro de Mando</span></div>
+                        <div class="tl-node"><span class="tl-act">🎮</span><span class="tl-label above">Decisión 1</span></div>
+                        <div class="tl-node"><span class="tl-act">🎮</span><span class="tl-label below">Decisión 2</span></div>
+                        <div class="tl-node"><span class="tl-act">🏁</span><span class="tl-label above">Decisión Final</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 16</span></div>
+                    </div></div>
+                    <div class="features">
+                        <h4>📋 Características</h4>
+                        <ul>
+                            <li>Comienzas estudiando el manual y la teoría antes de decidir</li>
+                            <li>La primera ronda de decisiones ya está fundamentada en los conceptos aprendidos</li>
+                            <li>Análisis de resultados mediante el Cuadro de Mando</li>
+                            <li>El simulador demuestra y valida la teoría en la práctica</li>
+                            <li>Cierre consolidando teoría + evidencia de resultados</li>
+                        </ul>
+                        <div class="ideal"><strong>✅ Ideal para:</strong> Asignaturas formales, cursos con base teórica previa, evaluación de competencias.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÉTODO INDUCTIVO -->
+            <div class="method m-green">
+                <div class="method-head">
+                    <h3>🟢 Método Inductivo</h3>
+                    <div class="method-quote">"El simulador como herramienta que motiva el aprendizaje"</div>
+                </div>
+                <div class="method-body">
+                    <div class="tl-title">Línea de Tiempo de Implementación</div>
+                    <div class="tl-sub">Parte de la experiencia práctica hacia la teoría. Aprendizaje por descubrimiento.</div>
+                    <div class="tl"><div class="tl-track">
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 0</span></div>
+                        <div class="tl-node"><span class="tl-act">📖</span><span class="tl-label above">Manual</span></div>
+                        <div class="tl-node"><span class="tl-act">📊</span><span class="tl-label below">Cuadro de Mando</span></div>
+                        <div class="tl-node"><span class="tl-act">🎮</span><span class="tl-label above">Decisión 1</span></div>
+                        <div class="tl-node"><span class="tl-act">🎮</span><span class="tl-label below">Decisión 2</span></div>
+                        <div class="tl-node"><span class="tl-act">🏁</span><span class="tl-label above">Decisión Final</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 6</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 12</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 16</span></div>
+                    </div></div>
+                    <div class="features">
+                        <h4>📋 Características</h4>
+                        <ul>
+                            <li>Empiezas a decidir SIN leer el manual (aprendizaje por descubrimiento)</li>
+                            <li>Consultas el manual tras la primera experiencia para entender resultados</li>
+                            <li>Análisis de resultados mediante el Cuadro de Mando</li>
+                            <li>Segunda ronda informada por la teoría</li>
+                            <li>Cierre con aprendizaje consolidado tras reflexión sobre errores</li>
+                        </ul>
+                        <div class="ideal"><strong>✅ Ideal para:</strong> Bootcamps, workshops, aprendizaje experiencial, motivación inicial.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÉTODO MIXTO -->
+            <div class="method m-teal">
+                <div class="method-head">
+                    <h3>🔷 Método Mixto</h3>
+                    <div class="method-quote">"El simulador como evidencia de aprendizaje acumulativo"</div>
+                </div>
+                <div class="method-body">
+                    <div class="tl-title">Línea de Tiempo de Implementación</div>
+                    <div class="tl-sub">Combina lo mejor de ambos mundos. Alterna teoría y práctica intercaladamente.</div>
+                    <div class="tl"><div class="tl-track">
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 0</span></div>
+                        <div class="tl-node"><span class="tl-act">📖</span><span class="tl-label above">Manual</span></div>
+                        <div class="tl-node"><span class="tl-act">📊</span><span class="tl-label above">Cuadro de Mando</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 6</span></div>
+                        <div class="tl-node"><span class="tl-act">🎮</span><span class="tl-label above">Decisión 1</span></div>
+                        <div class="tl-node"><span class="tl-act">🎮</span><span class="tl-label above">Decisión 2</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 12</span></div>
+                        <div class="tl-node"><span class="tl-act">🏁</span><span class="tl-label above">Decisión Final</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 16</span></div>
+                    </div></div>
+                    <div class="features">
+                        <h4>📋 Características</h4>
+                        <ul>
+                            <li>Alternas bloques de teoría con rondas de decisión</li>
+                            <li>Cada concepto se aplica de inmediato en el simulador</li>
+                            <li>Análisis continuo con el Cuadro de Mando entre rondas</li>
+                            <li>Aprendizaje acumulativo: cada periodo construye sobre el anterior</li>
+                            <li>Cierre con evidencia del progreso a lo largo del curso</li>
+                        </ul>
+                        <div class="ideal"><strong>✅ Ideal para:</strong> Asignaturas semestrales y programas con sesiones regulares.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÉTODOS ALTERNOS -->
+            <div class="method m-purple">
+                <div class="method-head">
+                    <h3>🟣 Métodos Alternos</h3>
+                    <div class="method-quote">"Presencial + Autónomo. Flexibilidad máxima"</div>
+                </div>
+                <div class="method-body">
+                    <div class="tl-title">Modalidades Disponibles</div>
+                    <div class="tl-sub">Dos formatos adaptables según necesidades del grupo.</div>
+
+                    <div class="alt-sub">📅 Presencial — Semanal</div>
+                    <div class="tl" style="padding:46px 8px 28px;"><div class="tl-track">
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 0</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 1</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 2</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 3</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Semana 4</span></div>
+                    </div></div>
+                    <div class="tl-auto">
+                        <span class="tl-auto-lbl">Trabajo<br>Autónomo</span>
+                        <div class="tl-auto-pins">
+                            <div class="tl-auto-pin"><span class="pin-lbl">Manual</span><span class="pin-c">📖</span></div>
+                            <div class="tl-auto-pin"><span class="pin-lbl">Decisión 1</span><span class="pin-c">🎮</span></div>
+                            <div class="tl-auto-pin"><span class="pin-lbl">Decisión 2</span><span class="pin-c">🎮</span></div>
+                            <div class="tl-auto-pin"><span class="pin-lbl">Decisión 3</span><span class="pin-c">🎮</span></div>
+                            <div class="tl-auto-pin"><span class="pin-lbl">Decisión Final</span><span class="pin-c">🏁</span></div>
+                        </div>
+                    </div>
+
+                    <div class="alt-sub">🔥 Presencial — Intensivo (fin de semana)</div>
+                    <div class="tl" style="padding:46px 8px 28px;"><div class="tl-track">
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Viernes</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Sábado</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Viernes</span></div>
+                        <div class="tl-node"><span class="tl-week"></span><span class="tl-label below wk">Sábado</span></div>
+                    </div></div>
+                    <div class="tl-auto">
+                        <span class="tl-auto-lbl">Trabajo<br>Autónomo</span>
+                        <div class="tl-auto-pins">
+                            <div class="tl-auto-pin"><span class="pin-lbl">Manual</span><span class="pin-c">📖</span></div>
+                            <div class="tl-auto-pin"><span class="pin-lbl">Decisión 1</span><span class="pin-c">🎮</span></div>
+                            <div class="tl-auto-pin"><span class="pin-lbl">Decisión 2</span><span class="pin-c">🎮</span></div>
+                            <div class="tl-auto-pin"><span class="pin-lbl">Decisión 3</span><span class="pin-c">🎮</span></div>
+                            <div class="tl-auto-pin"><span class="pin-lbl">Decisión Final</span><span class="pin-c">🏁</span></div>
+                        </div>
+                    </div>
+                    <div class="features">
+                        <h4>📋 Características</h4>
+                        <ul>
+                            <li>Combina sesiones presenciales con trabajo autónomo del equipo</li>
+                            <li>Disponible en formato semanal o intensivo de fin de semana</li>
+                            <li>Las decisiones se preparan de forma autónoma entre sesiones</li>
+                            <li>Máxima flexibilidad de calendario para el grupo</li>
+                            <li>El facilitador guía solo los puntos de encuentro clave</li>
+                        </ul>
+                        <div class="ideal"><strong>✅ Ideal para:</strong> Programas ejecutivos, educación continua y grupos con poca disponibilidad.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ===================== SLIDE: FAQ ===================== -->
+    <div class="slide" id="slide27">
+        <div class="slide-header">
+            <h1>❓ Preguntas Frecuentes</h1>
+            <h2>Las dudas más comunes antes de iniciar la simulación</h2>
+            <div class="slide-number">21</div>
+        </div>
+        <div class="slide-content">
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">¿Cuántos periodos tiene la simulación?<span class="icon">▼</span></div>
+                    <div class="accordion-body"><div class="accordion-content">Primero haces la <strong>Planificación</strong> (periodo 0) y después gestionas tu restaurante durante <strong>3 periodos</strong>; cada periodo representa un año. El calendario exacto lo define el profesor.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">¿Cómo se forman los equipos?<span class="icon">▼</span></div>
+                    <div class="accordion-body"><div class="accordion-content">El profesor asigna equipos de <strong>3 a 5 personas</strong>. Cada equipo gestiona un restaurante independiente que compite contra los demás.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">¿Puedo cambiar mis decisiones después de enviarlas?<span class="icon">▼</span></div>
+                    <div class="accordion-body"><div class="accordion-content">Sí, puedes modificarlas todas las veces que quieras mientras el periodo esté <strong>abierto</strong>. Cuando el profesor cierra el periodo y ejecuta la simulación, las decisiones son definitivas.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">¿Qué pasa si no envío decisiones a tiempo?<span class="icon">▼</span></div>
+                    <div class="accordion-body"><div class="accordion-content">Se repiten automáticamente las decisiones del periodo anterior. Esto puede perjudicar tu empresa si el mercado cambia, así que conviene decidir activamente.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">¿Cómo se evalúa mi desempeño?<span class="icon">▼</span></div>
+                    <div class="accordion-body"><div class="accordion-content">La métrica principal es el <strong>Valor de la Compañía</strong>, compuesto por seis factores ponderados: Resultados económicos 30%, Valor de marca 15%, Cuota de mercado 15%, Rentabilidad y solvencia 15%, Valor de la oferta gastronómica 15% y Nivel de servicio 10%.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">¿Necesito conocimientos previos de finanzas o de restauración?<span class="icon">▼</span></div>
+                    <div class="accordion-body"><div class="accordion-content">No es indispensable. El simulador es intuitivo, el manual trae un glosario (ticket medio, turnos, aforo, valor gastronómico…) y te guía en cada decisión. Aprenderás estos conceptos durante la simulación — ¡ese es el objetivo!</div></div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">¿Qué es el ticket medio?<span class="icon">▼</span></div>
+                    <div class="accordion-body"><div class="accordion-content">Es el <strong>ingreso medio por comensal</strong>. Depende de los precios que fijes en cada categoría y de lo que consumen tus segmentos prioritarios; tenlo presente al estimar la ocupación y los ingresos.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">¿Qué portal web me conviene?<span class="icon">▼</span></div>
+                    <div class="accordion-body"><div class="accordion-content"><strong>Trip Restaurant</strong> es el que más usuarios tiene y sirve para Familia o Menú, pero puede restar marca ante Gourmet o Business. <strong>Cuchillo y tenedor</strong> solo admite restaurantes con alto nivel de servicio y valor gastronómico. <strong>Buscar y comer</strong> tiene presencia internacional y lo valora el Business, pero Healthy y Menú no lo usan.</div></div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">¿Qué es el crédito a corto plazo automático?<span class="icon">▼</span></div>
+                    <div class="accordion-body"><div class="accordion-content">Si las necesidades de financiación de tu restaurante no quedan cubiertas con capital o con el préstamo a largo plazo, el sistema genera automáticamente un crédito a corto plazo. ¡Evítalo planificando bien tu financiación!</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== SLIDE: CIERRE ===================== -->
+    <div class="slide" id="slide28">
+        <div class="closing">
+            <h1>¡Gracias!</h1>
+            <p class="thanks-sub">Gracias por participar en BusinessChef</p>
+            <div class="contact-box">
+                <div class="contact-line">📧 <a href="mailto:fidelizacion@simuladoresdenegocios.co">fidelizacion@simuladoresdenegocios.co</a></div>
+                <div class="contact-line"><svg class="wa-icon" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg> <a href="https://wa.me/573017903086">301 790 3086</a></div>
+            </div>
+            <div class="social-row">
+                <a class="social-icon" href="https://co.linkedin.com/company/simuladores-de-negocios-colombia-sas" target="_blank" rel="noopener" aria-label="LinkedIn">
+                    <svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M100.28 448H7.4V148.9h92.88zm-46.44-338.7C24.09 109.3 0 85.18 0 55.7A53.79 53.79 0 0 1 53.79 1.9c29.7 0 53.8 24.09 53.8 53.8 0 29.48-24.1 53.6-53.75 53.6zM447.9 448h-92.68V302.4c0-34.7-.7-79.4-48.4-79.4-48.4 0-55.8 37.8-55.8 76.9V448h-92.8V148.9h89.1v40.8h1.3c12.4-23.5 42.7-48.3 87.9-48.3 94 0 111.3 61.9 111.3 142.3V448z"/></svg>
+                </a>
+                <a class="social-icon" href="https://www.youtube.com/@SimuladoresdeNegocios/videos" target="_blank" rel="noopener" aria-label="YouTube">
+                    <svg viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg"><path d="M549.7 124.1c-6.3-23.7-24.8-42.3-48.3-48.6C458.8 64 288 64 288 64S117.2 64 74.6 75.5c-23.5 6.3-42 24.9-48.3 48.6-11.4 42.9-11.4 132.3-11.4 132.3s0 89.4 11.4 132.3c6.3 23.7 24.8 41.5 48.3 47.8C117.2 448 288 448 288 448s170.8 0 213.4-11.5c23.5-6.3 42-24.1 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232 335.1V177l143.7 79.1L232 335.1z"/></svg>
+                </a>
+                <a class="social-icon" href="https://simuladordenegocios.co/" target="_blank" rel="noopener" aria-label="Página web">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                </a>
+            </div>
+            <div class="sdn-img-box" id="sdn-box">
+                <img class="sdn-img" src="assets/logo-sdn.png" alt="Simuladores de Negocios Colombia"
+                     onerror="document.getElementById('sdn-box').style.display='none'; document.getElementById('sdn-text-fallback').style.display='flex';">
+            </div>
+            <div class="sdn-logo" id="sdn-text-fallback" style="display:none;">
+                <span class="sdn-mark">↻</span>
+                <span class="sdn-text">
+                    <span class="sdn-main">SIMULADORES</span>
+                    <span class="sdn-sub">de negocios</span>
+                    <span class="sdn-col">Colombia</span>
+                </span>
+            </div>
+            <div class="brand-pill">👨‍🍳 BusinessChef</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ===================== LIGHTBOX ===================== -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close" onclick="closeLightbox()">×</span>
+    <img id="lightboxImg" src="" alt="">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<!-- ===================== NAV BAR ===================== -->
+<div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>◀ Anterior</button>
+    <div class="slide-counter" id="slideCounter">1 / 28</div>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Siguiente ▶</button>
+</div>
+
+<script>
+    let currentSlide = 1;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+
+    function startPresentation() {
+        document.getElementById('introOverlay').classList.add('hidden');
+        updateSlide();
+    }
+
+    function changeSlide(direction) {
+        const newSlide = currentSlide + direction;
+        if (newSlide >= 1 && newSlide <= totalSlides) {
+            currentSlide = newSlide;
+            updateSlide();
+        }
+    }
+
+    function updateSlide() {
+        slides.forEach(function(s) { s.classList.remove('active'); });
+        slides[currentSlide - 1].classList.add('active');
+
+        document.getElementById('prevBtn').disabled = currentSlide === 1;
+        document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+        document.getElementById('nextBtn').innerHTML = currentSlide === totalSlides ? '✓ Finalizar' : 'Siguiente ▶';
+        document.getElementById('slideCounter').textContent = currentSlide + ' / ' + totalSlides;
+
+        const progress = (currentSlide / totalSlides) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleAccordion(header) { header.parentElement.classList.toggle('active'); }
+    function toggleFactor(header) { header.parentElement.classList.toggle('active'); }
+
+    // ===== RECORRIDO POR PASOS (Cuadro de Mando y Decisiones) =====
+    function showPlanStep(btn, n) {
+        const box = btn.closest(".slide-content");
+        box.querySelectorAll(".plan-step").forEach(function(b, i) { b.classList.toggle("active", i === n - 1); });
+        box.querySelectorAll(".plan-panel").forEach(function(p) { p.classList.toggle("active", p.dataset.step == n); });
+    }
+
+    // ===== LIGHTBOX =====
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    function openLightbox(src, caption) {
+        lightboxImg.src = src;
+        lightboxCaption.textContent = caption || '';
+        lightbox.classList.add('active');
+    }
+    function closeLightbox() { lightbox.classList.remove('active'); }
+
+    document.addEventListener('keydown', function(e) {
+        if (lightbox.classList.contains('active')) { if (e.key === 'Escape') closeLightbox(); return; }
+        if (document.getElementById('introOverlay').classList.contains('hidden') === false) return;
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+        else if (e.key === 'ArrowLeft') { changeSlide(-1); }
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', function(e) { touchStartX = e.changedTouches[0].screenX; });
+    document.addEventListener('touchend', function(e) {
+        if (lightbox.classList.contains('active')) return;
+        const diff = touchStartX - e.changedTouches[0].screenX;
+        if (Math.abs(diff) > 50) { changeSlide(diff > 0 ? 1 : -1); }
+    });
+</script>
+
+</body>
+</html>
